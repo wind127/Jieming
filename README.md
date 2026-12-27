@@ -4,19 +4,19 @@ English · [简体中文](./README.zh-CN.md)
 
 When you ask AI to polish a handover or translate a report, Jieming masks private details offline, restores them in the reply and flags changes to numbers and units.
 
-**[Download Jieming.html](https://github.com/wind127/Jieming/releases/download/v1.0.0/Jieming.html)** · [Quick start](#quick-start) · [Release notes](https://github.com/wind127/Jieming/releases/tag/v1.0.0)
+**[Try Jieming online](https://wind127.github.io/Jieming/)** · [Download for offline use](https://github.com/wind127/Jieming/releases/download/v1.0.0/Jieming.html) · [Quick start](#quick-start) · [Release notes](https://github.com/wind127/Jieming/releases/tag/v1.0.0)
 
 ![The same project lead appears twice in a handover and gets the same placeholder both times.](./docs/demo.png)
 
 ## Quick start
 
-To have a coding assistant set up and verify the app, give it this prompt.
+To have a coding assistant verify the online demo, give it this prompt.
 
 ```text
-Follow the Quick start at https://github.com/wind127/Jieming to download Jieming.html, open it offline in a headless browser, click 回复还原 and 试用回复, verify that both mentions of the name return and 24 MB changes to 42 MB, click 改用原文数值 and report the local file location and result.
+Follow the Quick start at https://github.com/wind127/Jieming to open https://wind127.github.io/Jieming/ in a headless browser, click 回复还原 and 试用回复, verify that both mentions of the name return and 24 MB changes to 42 MB, click 改用原文数值 and report the URL and result.
 ```
 
-1. [Download Jieming.html](https://github.com/wind127/Jieming/releases/download/v1.0.0/Jieming.html) and open the file in a recent browser. The interface is in Simplified Chinese. This one file works offline without an account, server or API key.
+1. [Open Jieming in your browser](https://wind127.github.io/Jieming/). No download, account or API key is required. GitHub Pages serves the app, and your browser processes the text locally. The interface is in Simplified Chinese. For offline use, [download Jieming.html](https://github.com/wind127/Jieming/releases/download/v1.0.0/Jieming.html) and open the file in your browser.
 2. In the built-in fictional handover, click **回复还原** (Restore reply), then **试用回复** (Try sample reply).
 3. Both mentions of **林知夏** should return. The checklist flags the change from **24 MB** to **42 MB**. Click **改用原文数值** to put 24 MB back. The sample reply is built in, so you can try this without sending anything to an AI.
 
@@ -41,7 +41,7 @@ For another example, choose **示例 → 排查报错** to mask a log or **示�
 
 ## Build and test
 
-Only source builds and tests need Node.js 22+. Run these commands from the project root. The build refreshes `Jieming.html` without installing packages.
+Only source builds and tests need Node.js 22+. Run these commands from the project root. The build writes the same app to `Jieming.html` and `docs/index.html` without installing packages. GitHub Pages publishes the latter from the `main` branch.
 
 ```sh
 node build.cjs

@@ -6,5 +6,8 @@ const js=['detect','audit','core','icons','app'].map(f=>read(f+'.js')).join('\n;
 if(/<\/script/i.test(js)) throw Error('Unsafe inline script boundary');
 const pieces={CSS:read('style.css'),ART:read('flight.svg'),MARK:read('mark.svg'),FAV:encodeURIComponent(read('mark.svg')),JS:js,HASH:createHash('sha256').update(js).digest('base64')};
 const html=read('page.html').replace(/__(\w+?)__/g,(_,k)=>pieces[k])+'\n';
-fs.writeFileSync(path.join(__dirname,'Jieming.html'),html);
-console.log('Jieming.html',Buffer.byteLength(html),'bytes');
+fs.mkdirSync(path.join(__dirname,'docs'),{recursive:true});
+for(const file of ['Jieming.html','docs/index.html']){
+  fs.writeFileSync(path.join(__dirname,file),html);
+  console.log(file,Buffer.byteLength(html),'bytes');
+}

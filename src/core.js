@@ -1,8 +1,12 @@
 /* Stateless transforms except for the current sheet's stable codebook. */
 (() => {
   'use strict';
-  const names = {person:'姓名',email:'邮箱',phone:'电话',path:'路径',ip:'网络',secret:'凭据',id:'证件',project:'项目',org:'机构',custom:'自定'};
-  const automatic = Object.keys(names).slice(0,7);
+  const detectors = [
+    ['person','姓名'], ['email','邮箱'], ['phone','电话'], ['path','路径'],
+    ['ip','网络'], ['secret','凭据'], ['id','证件']
+  ];
+  const automatic = detectors.map(([type])=>type);
+  const names = {...Object.fromEntries(detectors),project:'项目',org:'机构',custom:'自定'};
   const limit = 120000;
   const owned = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
   const fresh = () => ({raw:'',reply:'',terms:[],disabled:[],keep:[],book:new Map(),sent:null,prompt:false,sample:''});

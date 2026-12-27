@@ -6,8 +6,8 @@
  const count=n=>n.toLocaleString('zh-CN');
  const hint='请原样保留方括号中的代号，不要翻译、拆分或猜测其含义。保留原文中的数字和单位。';
  const demos={
-   handover:{name:'项目交接',type:'project',term:'晴空计划',text:'请帮我润色这段项目交接说明。\n\n「晴空计划」的项目负责人是林知夏。\n最新方案保存在 D:\\晴空\\提案.pdf，文件大小为 24 MB。\n请在 6 月 18 日前将反馈发至 lin@example.com。\n如需加急，请联系林知夏，电话 138 0000 2468。'},
-   log:{name:'排查报错',type:'project',term:'飞书签',text:'帮我根据这段日志分析连接超时的原因。\n\n应用：飞书签 v2.4.1\n请求地址：http://192.168.10.17:8080/api\n日志位置：D:\\demo\\server.log\n错误：连接超过 3000 ms，重试 3 次后失败。'},
+   handover:{name:'项目交接',type:'project',term:'晴空计划',text:'请帮我润色这段项目交接说明。\n\n「晴空计划」的项目负责人是林知夏。\n最新方案保存在 ~/晴空/提案.pdf，文件大小为 24 MB。\n请在 6 月 18 日前将反馈发至 lin@example.com。\n如需加急，请联系林知夏，电话 +1 (202) 555-0100。'},
+   log:{name:'排查报错',type:'project',term:'飞书签',text:'帮我根据这段日志分析连接超时的原因。\n\n应用：飞书签 v2.4.1\n请求地址：http://localhost:8080/api\n日志位置：~/demo/server.log\n错误：连接超过 3000 ms，重试 3 次后失败。'},
    review:{name:'校对译文',term:'Blue Orchard',type:'org',text:'Translate this update into Chinese.\n\nBlue Orchard reduced page load time from 2.4 s to 1.8 s. The new build is 24 MB. Send feedback to editor@example.org by June 18, 2026.'}
  };
  function sampleSheet(id) {
@@ -203,9 +203,10 @@
      const diff=back&&s.reply.trim()&&x.count!==x.seen;
      const label=back?'':'<input aria-label="脱敏第 '+(i+1)+' 项" data-toggle="'+i+'" type="checkbox" '+(x.keep?'':'checked')+'>';
      const raw='<span class="value" dir="auto" title="'+escape(x.value.slice(0,300))+'">'+escape(x.value.slice(0,300))+'</span>';
-     const token='<div class="name"><span class="token">'+escape(x.keep?'保留原文':x.key)+'</span></div>';
+     const placeholderCell='<div class="name"><span class="token">'+escape(x.keep?'保留原文':x.key)+'</span></div>';
+     const [source,target]=back ? [placeholderCell,raw] : [raw,placeholderCell];
      const occ=back&&s.reply.trim()?x.count+' → '+x.seen+' 处':x.count+' 处';
-     return '<div class="row '+x.type+(x.keep?' dim':'')+(diff?' changed':'')+'"><div class="label">'+label+kind(x.type)+'</div>'+(back?token:raw)+'<div class="flow">'+icon('right',17)+'</div>'+(back?raw:token)+'<span class="occ'+(diff?' warn':'')+'">'+occ+'</span><button class="locate" data-find="'+i+'" title="定位第 '+(i+1)+' 项" '+(back&&!x.seen?'disabled':'')+'>'+icon('pin',15)+'<span>定位</span></button></div>';
+     return '<div class="row '+x.type+(x.keep?' dim':'')+(diff?' changed':'')+'"><div class="label">'+label+kind(x.type)+'</div>'+source+'<div class="flow">'+icon('right',17)+'</div>'+target+'<span class="occ'+(diff?' warn':'')+'">'+occ+'</span><button class="locate" data-find="'+i+'" title="定位第 '+(i+1)+' 项" '+(back&&!x.seen?'disabled':'')+'>'+icon('pin',15)+'<span>定位</span></button></div>';
    }).join(''):'<div class="empty">'+fallback+'</div>';
    $('more').innerHTML=result.all.length>showCount?'<button>再显示 '+Math.min(100,result.all.length-showCount)+' 项</button>':'';
  }

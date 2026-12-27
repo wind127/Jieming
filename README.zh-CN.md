@@ -4,19 +4,19 @@
 
 请 AI 润色交接说明、翻译报告时，借名能在本机把隐私换成代号，等回复回来再还原原值，帮你核对数字和单位有没有变。
 
-**[下载 Jieming.html](https://github.com/wind127/Jieming/releases/download/v1.0.0/Jieming.html)** · [快速开始](#快速开始) · [发布说明](https://github.com/wind127/Jieming/releases/tag/v1.0.0)
+**[在线体验借名](https://wind127.github.io/Jieming/)** · [下载离线版](https://github.com/wind127/Jieming/releases/download/v1.0.0/Jieming.html) · [快速开始](#快速开始) · [发布说明](https://github.com/wind127/Jieming/releases/tag/v1.0.0)
 
 ![项目交接示例。负责人在原文中出现两次，脱敏预览中两处使用同一个代号。](./docs/demo.png)
 
 ## 快速开始
 
-也可以把这句话交给 AI 编程助手，让它下载并验证。
+也可以把这句话交给 AI 编程助手，让它验证在线示例。
 
 ```text
-请按 https://github.com/wind127/Jieming 的快速开始下载 Jieming.html，用无头浏览器离线打开，依次点「回复还原」和「试用回复」，确认两处姓名都已还原、清单标出 24 MB 变为 42 MB，再点「改用原文数值」并返回本地文件位置和验证结果。
+请按 https://github.com/wind127/Jieming 的快速开始，用无头浏览器打开 https://wind127.github.io/Jieming/ ，依次点「回复还原」和「试用回复」，确认两处姓名都已还原、清单标出 24 MB 变为 42 MB，再点「改用原文数值」并返回网址和验证结果。
 ```
 
-1. [下载 Jieming.html](https://github.com/wind127/Jieming/releases/download/v1.0.0/Jieming.html)，双击后用新版浏览器打开。只需这一个文件，中文界面，可离线使用，无需账号、服务器或 API 密钥。
+1. [打开借名网页版](https://wind127.github.io/Jieming/)，无需下载、注册或配置 API 密钥。页面从 GitHub Pages 加载，输入的文字只在本机浏览器中处理。需要离线使用时，[下载 Jieming.html](https://github.com/wind127/Jieming/releases/download/v1.0.0/Jieming.html) 并用浏览器打开即可。
 2. 保留首页虚构的项目交接示例，先点 **回复还原**，再点 **试用回复**。
 3. 两处 **林知夏** 都会还原。核对清单会标出从 **24 MB** 到 **42 MB** 的变化。点 **改用原文数值**，确认回复里的数字变回 24 MB。示例回复已内置，试用时无需向 AI 发送任何内容。
 
@@ -41,7 +41,7 @@
 
 ## 构建与测试
 
-只有从源码构建和测试才需要 Node.js 22 或更高版本。在项目根目录运行以下命令，构建会重新生成 `Jieming.html`，无需安装依赖包。
+只有从源码构建和测试才需要 Node.js 22 或更高版本。在项目根目录运行以下命令，无需安装依赖包。构建会同时生成内容相同的 `Jieming.html` 和 `docs/index.html`，GitHub Pages 从 `main` 分支发布后者。
 
 ```sh
 node build.cjs

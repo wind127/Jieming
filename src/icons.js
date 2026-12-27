@@ -37,7 +37,8 @@
     project:'<path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12M3 7l9 5 9-5M8 4l9 5"/>',
     org:'<path d="M3 21h18M6 21V3h12v18M9 7h1m4 0h1m-6 4h1m4 0h1m-4 10v-5h4v5"/>'
   };
-  shapes.secret=shapes.key;shapes.path=shapes.folder;shapes.custom=shapes.tag;
+  const aliases = [['secret','key'], ['path','folder'], ['custom','tag']];
+  for (const [name,shape] of aliases) shapes[name]=shapes[shape];
   globalThis.icon=(name,size=18)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">'+shapes[name]+'</svg>';
   document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon,Number(el.dataset.size)||18));
 })();

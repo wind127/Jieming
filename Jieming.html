@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PLzYHxqjE0f0oD/swIgM+sbjutKMOTDPxvYsJaTtjKE='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R3tyQa1UoXOj4wHEUiuzeFjRe40Bk5tA7friDRXJZW8='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>借名 Jieming · 文本脱敏与回复还原</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20width%3D%2239%22%20height%3D%2239%22%20viewBox%3D%220%200%2040%2040%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%0A%20%3Cpath%20d%3D%22M2%2016.4%2037%203.2%2026.7%2036%2017%2024.7%2011.3%2032%2011.4%2021Z%22%20fill%3D%22%232146D2%22%20stroke%3D%22%232146D2%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M2%2016.4%2037%203.2%2011.4%2021Z%22%20fill%3D%22%2376AEFF%22%20stroke%3D%22%2376AEFF%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M11.3%2032%2011.4%2021%2037%203.2%2016.8%2023.7Z%22%20fill%3D%22%23C7DEFF%22%2F%3E%0A%20%3Cpath%20d%3D%22M16.5%2023.7%2037%203.2%2026.7%2036Z%22%20fill%3D%22%23386BFF%22%20stroke%3D%22%23386BFF%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E">
@@ -717,8 +717,12 @@ dialog.wide{width:min(870px,92vw)}
 /* Stateless transforms except for the current sheet's stable codebook. */
 (() => {
   'use strict';
-  const names = {person:'姓名',email:'邮箱',phone:'电话',path:'路径',ip:'网络',secret:'凭据',id:'证件',project:'项目',org:'机构',custom:'自定'};
-  const automatic = Object.keys(names).slice(0,7);
+  const detectors = [
+    ['person','姓名'], ['email','邮箱'], ['phone','电话'], ['path','路径'],
+    ['ip','网络'], ['secret','凭据'], ['id','证件']
+  ];
+  const automatic = detectors.map(([type])=>type);
+  const names = {...Object.fromEntries(detectors),project:'项目',org:'机构',custom:'自定'};
   const limit = 120000;
   const owned = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
   const fresh = () => ({raw:'',reply:'',terms:[],disabled:[],keep:[],book:new Map(),sent:null,prompt:false,sample:''});
@@ -925,7 +929,8 @@ dialog.wide{width:min(870px,92vw)}
     project:'<path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12M3 7l9 5 9-5M8 4l9 5"/>',
     org:'<path d="M3 21h18M6 21V3h12v18M9 7h1m4 0h1m-6 4h1m4 0h1m-4 10v-5h4v5"/>'
   };
-  shapes.secret=shapes.key;shapes.path=shapes.folder;shapes.custom=shapes.tag;
+  const aliases = [['secret','key'], ['path','folder'], ['custom','tag']];
+  for (const [name,shape] of aliases) shapes[name]=shapes[shape];
   globalThis.icon=(name,size=18)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">'+shapes[name]+'</svg>';
   document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon,Number(el.dataset.size)||18));
 })();
@@ -938,8 +943,8 @@ dialog.wide{width:min(870px,92vw)}
  const count=n=>n.toLocaleString('zh-CN');
  const hint='请原样保留方括号中的代号，不要翻译、拆分或猜测其含义。保留原文中的数字和单位。';
  const demos={
-   handover:{name:'项目交接',type:'project',term:'晴空计划',text:'请帮我润色这段项目交接说明。\n\n「晴空计划」的项目负责人是林知夏。\n最新方案保存在 D:\\晴空\\提案.pdf，文件大小为 24 MB。\n请在 6 月 18 日前将反馈发至 lin@example.com。\n如需加急，请联系林知夏，电话 138 0000 2468。'},
-   log:{name:'排查报错',type:'project',term:'飞书签',text:'帮我根据这段日志分析连接超时的原因。\n\n应用：飞书签 v2.4.1\n请求地址：http://192.168.10.17:8080/api\n日志位置：D:\\demo\\server.log\n错误：连接超过 3000 ms，重试 3 次后失败。'},
+   handover:{name:'项目交接',type:'project',term:'晴空计划',text:'请帮我润色这段项目交接说明。\n\n「晴空计划」的项目负责人是林知夏。\n最新方案保存在 ~/晴空/提案.pdf，文件大小为 24 MB。\n请在 6 月 18 日前将反馈发至 lin@example.com。\n如需加急，请联系林知夏，电话 +1 (202) 555-0100。'},
+   log:{name:'排查报错',type:'project',term:'飞书签',text:'帮我根据这段日志分析连接超时的原因。\n\n应用：飞书签 v2.4.1\n请求地址：http://localhost:8080/api\n日志位置：~/demo/server.log\n错误：连接超过 3000 ms，重试 3 次后失败。'},
    review:{name:'校对译文',term:'Blue Orchard',type:'org',text:'Translate this update into Chinese.\n\nBlue Orchard reduced page load time from 2.4 s to 1.8 s. The new build is 24 MB. Send feedback to editor@example.org by June 18, 2026.'}
  };
  function sampleSheet(id) {
@@ -1135,9 +1140,10 @@ dialog.wide{width:min(870px,92vw)}
      const diff=back&&s.reply.trim()&&x.count!==x.seen;
      const label=back?'':'<input aria-label="脱敏第 '+(i+1)+' 项" data-toggle="'+i+'" type="checkbox" '+(x.keep?'':'checked')+'>';
      const raw='<span class="value" dir="auto" title="'+escape(x.value.slice(0,300))+'">'+escape(x.value.slice(0,300))+'</span>';
-     const token='<div class="name"><span class="token">'+escape(x.keep?'保留原文':x.key)+'</span></div>';
+     const placeholderCell='<div class="name"><span class="token">'+escape(x.keep?'保留原文':x.key)+'</span></div>';
+     const [source,target]=back ? [placeholderCell,raw] : [raw,placeholderCell];
      const occ=back&&s.reply.trim()?x.count+' → '+x.seen+' 处':x.count+' 处';
-     return '<div class="row '+x.type+(x.keep?' dim':'')+(diff?' changed':'')+'"><div class="label">'+label+kind(x.type)+'</div>'+(back?token:raw)+'<div class="flow">'+icon('right',17)+'</div>'+(back?raw:token)+'<span class="occ'+(diff?' warn':'')+'">'+occ+'</span><button class="locate" data-find="'+i+'" title="定位第 '+(i+1)+' 项" '+(back&&!x.seen?'disabled':'')+'>'+icon('pin',15)+'<span>定位</span></button></div>';
+     return '<div class="row '+x.type+(x.keep?' dim':'')+(diff?' changed':'')+'"><div class="label">'+label+kind(x.type)+'</div>'+source+'<div class="flow">'+icon('right',17)+'</div>'+target+'<span class="occ'+(diff?' warn':'')+'">'+occ+'</span><button class="locate" data-find="'+i+'" title="定位第 '+(i+1)+' 项" '+(back&&!x.seen?'disabled':'')+'>'+icon('pin',15)+'<span>定位</span></button></div>';
    }).join(''):'<div class="empty">'+fallback+'</div>';
    $('more').innerHTML=result.all.length>showCount?'<button>再显示 '+Math.min(100,result.all.length-showCount)+' 项</button>':'';
  }

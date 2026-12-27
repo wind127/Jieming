@@ -1,0 +1,4 @@
+# These files belong to the repository documentation only.
+exclude:
+  - "*.md"
+  - "*.png"

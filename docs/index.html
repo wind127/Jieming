@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R3tyQa1UoXOj4wHEUiuzeFjRe40Bk5tA7friDRXJZW8='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>借名 Jieming · 文本脱敏与回复还原</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20width%3D%2239%22%20height%3D%2239%22%20viewBox%3D%220%200%2040%2040%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%0A%20%3Cpath%20d%3D%22M2%2016.4%2037%203.2%2026.7%2036%2017%2024.7%2011.3%2032%2011.4%2021Z%22%20fill%3D%22%232146D2%22%20stroke%3D%22%232146D2%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M2%2016.4%2037%203.2%2011.4%2021Z%22%20fill%3D%22%2376AEFF%22%20stroke%3D%22%2376AEFF%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M11.3%2032%2011.4%2021%2037%203.2%2016.8%2023.7Z%22%20fill%3D%22%23C7DEFF%22%2F%3E%0A%20%3Cpath%20d%3D%22M16.5%2023.7%2037%203.2%2026.7%2036Z%22%20fill%3D%22%23386BFF%22%20stroke%3D%22%23386BFF%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E">
+<style>:root {
+ --ink:#182642; --muted:#63728a; --line:#e4e9f2; --border:#dce3ef; --blue:#315ff3; --deep:#234fcc;
+ --body:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+ --shadow:0 3px 6px -3px #16326408,0 9px 25px -16px #17346314;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{min-height:100%;scrollbar-gutter:stable;background:#f4f7fc}
+body{margin:0;min-height:100vh;font:14px/1.6 var(--body);color:var(--ink);background:radial-gradient(ellipse at 72% 96px,#e8f0ff 0,transparent 45%) no-repeat;background-size:100% 650px}
+h1,h2,h3,p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+svg{flex-shrink:0;display:block}
+button{border:none;padding:0 8px;cursor:pointer;white-space:nowrap;background:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:7px;color:#50607a;transition:background-color .15s,color .15s,box-shadow .15s}
+button:is(:hover,:focus-visible):not(:disabled){background:#eff4fc;color:var(--blue)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #6998ff;outline-offset:2px}
+input[type=checkbox]{margin:0;cursor:pointer;accent-color:var(--blue);width:16px;height:16px;flex-shrink:0}
+::selection{background:#c0d6ff;color:#102352}
+.frame{width:min(88%,1240px);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.topline{height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.brand,.tools,nav,.offline,.bar,.base,h2,.end,.attach,label,footer,.menu button,.actions,.row,.flags,.pair-text,.rule{display:flex;align-items:center}
+.brand{gap:9px;white-space:nowrap}
+.brand strong{font-size:23px;letter-spacing:1px;color:#132345}
+.brand span{font:600 17px/1 'Segoe UI',sans-serif;letter-spacing:-.5px;color:#53617b;padding-top:4px}
+nav{align-self:stretch;gap:32px}
+nav button{height:100%;font-size:16px;font-weight:600;position:relative;color:#61718b;gap:9px;border-radius:0;padding:0 6px}
+nav button:hover:not(:disabled){background:transparent}
+nav button[aria-pressed=true]{color:#2d5cf0}
+nav button[aria-pressed=true]:after{content:"";height:3px;background:var(--blue);inset:auto 2px -1px;position:absolute;border-radius:3px 3px 0 0}
+.tools{justify-self:end;gap:12px}
+.offline{gap:8px;color:#53667b;font-size:13px;border-right:1px solid var(--border);padding-right:20px;margin-right:1px}
+.offline b{width:7px;height:7px;border-radius:50%;background:#1db782;box-shadow:0 0 0 3px #e4f8ef}
+.square{width:34px;padding:0}
+#sheets{font-weight:500}
+.hero{position:relative;isolation:isolate;min-height:148px;display:flex;align-items:center;padding:27px 0 30px 2px}
+.intro{z-index:1}
+h1{font-size:clamp(30px,2.55vw,39px);letter-spacing:.035em;display:flex;line-height:1.4;gap:10px;font-weight:700;color:#111f3a}
+h1 svg{margin-top:-3px}
+.intro p{color:#596b87;margin-top:9px;font-size:15px;letter-spacing:.02em}
+.intro br{display:none}
+.art{position:absolute;right:0;top:0;bottom:0;width:53%;pointer-events:none;display:flex;align-items:center;justify-content:end}
+.art>svg{width:100%;height:100%;max-width:630px;overflow:visible}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;position:relative}
+.panel{background:white;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.editor{display:flex;flex-direction:column;min-width:0}
+.editor:focus-within{border-color:#abbff2}
+#right{border-color:#cddbf7}
+.bar{height:63px;border-bottom:1px solid var(--line);gap:12px;padding:0 23px;flex-shrink:0}
+h2{font-size:17px;font-weight:650;gap:9px;line-height:1.5;color:#192843;white-space:nowrap}
+h2>svg{color:#536582}
+.blue,.list h2 svg{color:var(--blue)}
+.bar .end{gap:5px;margin-right:-7px}
+.end{margin-left:auto}
+.bar button{font-size:13px;gap:6px}
+.divider{height:14px;width:1px;background:var(--line);margin:0 2px}
+button.sample{height:24px;padding:0 8px;font-size:12px;border-radius:6px;background:#edf3ff;color:#315ee1;gap:4px}
+#counter,#badge{font-size:13px;color:#3261ec;background:#eff4ff;border-radius:6px;padding:1px 9px;font-weight:500;white-space:nowrap}
+#badge{font:600 13px/22px 'Segoe UI',sans-serif;padding:0 8px;color:#52617a;background:#edf1f7}
+.arrow{position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);z-index:2;background:white;color:var(--blue);border:1px solid #d5e1f8;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;box-shadow:0 3px 8px #1835690c}
+.arrow svg{stroke-width:2.3}
+.area{height:clamp(259px,31.5vh,440px);position:relative;flex:1 0 auto}
+.paper,.bigpaper{font:400 16px/2 var(--body);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;letter-spacing:.01em;font-variant-ligatures:none;word-break:normal}
+.paper{position:absolute;inset:0;width:100%;height:100%;padding:21px 25px 25px;overflow:auto;border:0;resize:none;outline:0;color:#263650;scrollbar-width:thin;scrollbar-color:#d6dfe9 transparent;scrollbar-gutter:stable}
+#input{background:transparent;caret-color:var(--blue);border-radius:0}
+#under{color:transparent;pointer-events:none}
+#under mark{color:transparent;border-radius:3px;background:var(--bg);box-shadow:inset 0 -1.5px var(--stroke)}
+#input::placeholder,.placeholder{color:#8b98ac}
+#out:focus-visible{outline:2px solid #c4d4ff;outline-offset:-3px}
+#out mark,.token{border-radius:5px;color:var(--fg);background:var(--bg);font-weight:550;padding:2px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#out mark{font-size:.925em;white-space:nowrap;line-height:1.55}
+#out mark:hover{cursor:pointer;outline:1px solid var(--stroke)}
+#out.inbound mark{white-space:pre-wrap;overflow-wrap:anywhere;font-size:inherit;font-weight:500}
+.person{--fg:#2359cf;--bg:#e6efff;--stroke:#8db4ff}
+.project,.org{--fg:#7941c7;--bg:#f1eaff;--stroke:#c9a7fa}
+.path,.id{--fg:#a65905;--bg:#fff0dc;--stroke:#f7c689}
+.email{--fg:#087764;--bg:#daf7ed;--stroke:#7bd9bc}
+.phone{--fg:#bd3965;--bg:#ffe7ef;--stroke:#ffa8c4}
+.ip,.custom{--fg:#00738a;--bg:#dff6fc;--stroke:#8cd9e9}
+.secret{--fg:#bc3f2f;--bg:#ffeae3;--stroke:#ffb8a6}
+#out .instruction{display:block;white-space:pre-wrap;color:#536da2;font-size:14px;line-height:1.65}
+.base{border-top:1px solid #edf0f6;height:75px;padding:0 22px;gap:15px;flex-shrink:0;color:var(--muted);font-size:13px}
+button.secondary,.secondary{border:1px solid #dbe2ee;background:white;box-shadow:0 1px 2px #152e5707;color:#344664;padding:0 13px;gap:7px;font-size:14px;height:36px;border-radius:8px}
+.secondary:hover:not(:disabled){border-color:#aac1fc}
+.kbd{font:12px/18px "Segoe UI",sans-serif;color:#71819b;padding-left:3px}
+button.primary{background:var(--blue);color:white;height:42px;padding:0 20px;font-size:15px;font-weight:600;gap:9px;box-shadow:0 3px 5px #2359ef1a;border-radius:9px}
+button.primary:is(:hover,:focus-visible):not(:disabled){background:#1c4fe4;color:white;box-shadow:0 4px 9px #2359ef30}
+button.primary:disabled{box-shadow:none}
+.attach{gap:3px}
+.attach label{color:#475873}
+.attach .square{width:23px;color:#7888a0}
+label{gap:9px;cursor:pointer}
+input.switch{appearance:none;width:32px;height:18px;background:#c4cddb;border-radius:12px;padding:3px;transition:background .15s}
+input.switch:checked{background:var(--blue)}
+input.switch:before{display:block;content:"";background:white;width:12px;height:12px;border-radius:50%;transition:transform .15s;box-shadow:0 1px 3px #13315a2b}
+input.switch:checked:before{transform:translateX(14px)}
+.floating{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);box-shadow:0 4px 15px #1427483d;background:#182946;color:#fff;font-size:13px;padding:0 14px;z-index:2}
+.floating:is(:active,:hover):not(:disabled){transform:translateX(-50%);color:#fff;background:#315ff3}
+.list{margin-top:24px}
+.list .bar{height:68px}
+#listTools{gap:14px;margin-right:0}
+#listTools button{font-size:14px}
+#add{color:#2d5bed;border-color:#c9d8fc}
+.row{min-height:53px;gap:12px;padding:8px 25px;border-bottom:1px solid #eef1f6;display:grid;grid-template-columns:145px minmax(0,1.1fr) 56px minmax(0,1fr) 104px 70px;font-size:14px}
+.row:last-child{border:0}
+.row .label{display:flex;gap:14px;align-items:center}
+.kind{display:inline-flex;align-items:center;gap:6px;color:var(--fg);white-space:nowrap}
+.value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2a3952}
+.row.dim .value,.row.dim .kind{color:#7889a2}
+.row.dim .token{background:#edf1f6;color:#62758d}
+.flow{color:#9fadc1}
+.token{display:inline-block;line-height:1.45;padding:3px 8px;font-size:13px;white-space:nowrap}
+.occ{font-size:13px;color:#60728d}
+.locate{font-size:13px;justify-self:end}
+.row.changed{background:#fffbf4}
+.list #more:empty,.list #audit:empty{display:none}
+#more{padding:8px 0;text-align:center;border-top:1px solid var(--line)}
+.empty{padding:30px 20px;text-align:center;color:var(--muted)}
+#checkStats{color:#52627c;font-size:13px}
+#auditNote{overflow-wrap:anywhere;line-height:1.5}
+#audit{padding:15px 24px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.flags{gap:7px;margin:4px 0;flex-wrap:wrap;font-size:14px}
+.flags strong{margin-right:10px}
+.flag{padding:1px 6px;color:#965510;background:#fff0d9;border-radius:5px;max-width:100%;overflow-wrap:anywhere}
+.fixline,.fixline>div{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fixline{justify-content:space-between;margin:0 0 9px;gap:8px}
+.fixline svg{color:#b16707}
+.fixline b{color:#84450c;background:#fff0d9;border-radius:4px;padding:2px 6px;margin-left:4px}
+.fixline button{font-size:13px;color:#865209;border-color:#efd4ab;background:#fffcf7;height:33px}
+#out .quantity{--fg:#984c00;--bg:#fff0ce;--stroke:#efb54d;box-shadow:inset 0 -2px #fab955}
+#undoNum{color:var(--blue);font-size:13px;padding:0}
+.good{color:#047657!important}
+.warn{color:#a05a06!important}
+#notice{display:flex;align-items:center;background:#fff7e9;color:#915716;margin-bottom:16px;padding:11px 17px;border:1px solid #ffe3b4;gap:9px;border-radius:10px}
+#notice button{color:#804709;border:1px solid #efca8f;margin-left:auto}
+footer{padding:24px 0 34px;justify-content:center;gap:7px;color:#6b7b94;font-size:13px}
+.relative{position:relative}
+.menu{position:absolute;z-index:9;background:white;box-shadow:0 6px 32px #132d5d21,0 2px 5px #132d5d09;min-width:184px;top:calc(100% + 9px);padding:6px;border-radius:12px;border:1px solid var(--line);max-height:min(59vh,460px);overflow:auto}
+#sessions{right:0;width:234px}
+#examples{left:0}
+.menu button{width:100%;justify-content:start;gap:10px;font-size:14px;color:#364866;height:38px;padding:0 12px}
+.menu button[aria-current=true]{color:var(--blue);background:#eff4ff}
+.menu small{display:block;color:var(--muted);margin:7px 11px}
+hr{border:0;border-top:1px solid var(--line);margin:6px}
+dialog{width:min(444px,92vw);color:var(--ink);padding:0;border:none;box-shadow:0 20px 90px #0f224137;border-radius:18px;overflow:auto;max-height:88dvh}
+dialog::backdrop{background:#14244556;backdrop-filter:blur(3px)}
+dialog .bar{position:sticky;top:0;background:white;z-index:2}
+dialog.wide{width:min(870px,92vw)}
+.content{padding:22px 24px;font-size:14px;line-height:1.85;color:#42546e;overflow-wrap:anywhere}
+.content h3{margin:18px 0 4px;color:#1a3154;font-size:15px}
+.content h3:first-child{margin-top:0}
+.content p+p{margin-top:10px}
+.content label:not(.rule){margin:14px 0 6px;font-weight:600}
+.content :is(input:not([type=checkbox]),select,textarea){display:block;width:100%;border:1px solid #cfdaeb;background:#fafcff;border-radius:8px;padding:9px 12px}
+.content textarea{height:128px;resize:vertical}
+#phrase{height:68px;line-height:1.55}
+.content small{color:#667690;font-size:13px;display:block;margin:7px 0}
+.content .error{color:#ae3629;margin-top:12px}
+.content .error:empty{display:none}
+.actions{gap:12px;justify-content:flex-end;padding:0 24px 22px}
+.actions button{font-size:14px;height:38px}
+.rule{justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
+.rule .kind{min-width:65px}
+.rule span:nth-child(2){flex:1;font-size:13px;color:#667790}
+.terms{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.terms button{max-width:100%;height:auto;padding:5px 10px;background:#edf3ff;font-size:13px}
+.terms span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bigpaper{max-height:62vh;overflow:auto}
+#toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:12px 19px;background:#172846;color:#fff;box-shadow:0 6px 22px #1628452b;z-index:12;border-radius:11px;max-width:92vw;width:max-content}
+#drop{position:fixed;inset:12px;display:grid;place-items:center;z-index:15;background:#f0f6fff5;border:2px dashed #799df5;border-radius:20px;color:var(--blue);font-size:21px;pointer-events:none}
+@media(min-width:1540px){.hero{min-height:166px}.paper{font-size:17px}}
+@media(max-width:1150px){
+ .frame{width:93%}.pair{gap:19px}.bar{padding:0 18px}.paper{padding:19px 21px;font-size:15px}.base{padding:0 18px;gap:10px}
+ .hero{min-height:134px}.area{height:clamp(277px,33vh,410px)}.tools{gap:6px}.row{grid-template-columns:113px minmax(0,1.4fr) 36px minmax(0,1fr) 80px 65px}
+}
+@media(max-width:930px){
+ .offline,.brand span,.kbd{display:none}.bar{padding:0 15px;gap:8px}.bar .end{gap:0}nav{gap:16px}
+ .art{width:48%}.frame{width:94%}.intro p{font-size:14px}.paper{padding:15px 18px}.base{padding:0 14px}.arrow{width:32px;height:32px}
+ .area{height:320px}button.primary{font-size:14px;padding:0 14px}.attach{gap:0}.attach label{gap:6px}.row{padding:8px 18px}
+ .row{grid-template-columns:100px minmax(0,1.1fr) 30px minmax(0,1fr) 76px 65px}
+}
+@media(max-width:760px){
+ html{scrollbar-gutter:auto}.frame{width:calc(100% - 32px)}.topline{grid-template-columns:1fr auto;height:auto;padding-top:12px}.brand svg{width:30px;height:30px}.brand strong{font-size:20px}.brand span{display:inline;font-size:14px}.tools{grid-row:1;grid-column:2}
+ nav{height:50px;grid-column:1/3;grid-row:2;justify-content:center;gap:38px}nav button{font-size:15px}
+ .hero{padding:19px 0 21px;min-height:110px}.intro{max-width:62%}h1{font-size:24px;gap:4px}h1 svg{width:22px;height:22px}.intro p{font-size:13px;margin-top:6px;text-wrap:balance}.art{width:40%;overflow:hidden;right:-8px}.art>svg{min-width:154%;transform:translateX(4%)}
+ .pair{display:flex;flex-direction:column;gap:16px}.area{height:clamp(255px,30vh,300px)}.arrow{display:none}
+ .bar,.list .bar{height:52px}.base{height:59px}.paper{font-size:15px;line-height:1.85;padding:13px 15px}.list{margin-top:16px}.list .bar{padding:0 12px}
+ .bar button{padding:0 6px}.bar h2{font-size:15px;gap:6px}.bar h2 svg{width:17px;height:17px}
+ #listTools{gap:3px}#listTools button{font-size:12px;gap:4px}#listTools button svg{width:15px}.secondary,button.secondary{height:32px;font-size:13px}#counter{font-size:12px;padding:2px 6px}
+ .row{grid-template-columns:1fr auto auto;gap:4px 8px;padding:10px 15px}.row .label{grid-column:1;grid-row:1;gap:9px}.row .value{grid-column:1/3;grid-row:2;font-size:13px}.flow{display:none}
+ .row .occ{grid-column:2;grid-row:1;text-align:right}.row .locate{grid-column:3;grid-row:1/3;padding:3px}.row .locate span{display:none}.row .name{grid-row:1;grid-column:1;margin-left:95px}.token{font-size:12px}.kind{font-size:13px}
+ #examples{left:-70px}.panel{border-radius:13px}.attach{font-size:12px}button.primary{height:38px}.intro p{max-width:305px}
+ #notice{font-size:13px;padding:9px;flex-wrap:wrap}#audit{padding:12px}.flags{font-size:13px}footer{align-items:flex-start;padding:20px 0;font-size:12px}footer svg{margin-top:2px}
+}
+@media(max-width:620px){.intro br{display:block}.intro p{text-wrap:wrap}.fixline>div{gap:8px;font-size:13px}}
+@media(max-width:405px){
+ .frame{width:calc(100% - 22px)}#listTools button svg,.brand span{display:none}.bar .divider{display:none}#selectNote{font-size:12px}.base{gap:6px;padding:0 12px}.bar{padding:0 12px}
+ .art{width:40%}.bar h2{gap:4px}.bar{gap:6px}.attach label{gap:5px}.list .bar{padding:0 10px}.intro p{font-size:12px}#copy{font-size:13px;gap:6px;padding:0 11px}
+ .paper{scrollbar-gutter:auto}#checkStats{font-size:11px}#sessions{right:-30px}.occ{font-size:12px}
+}
+@media(max-width:350px){
+ #badge,.bar h2>svg,.art,#selectNote,#copy svg,#listTools button svg{display:none}.intro{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+</head>
+<body>
+<header>
+ <div class="frame topline">
+  <div class="brand"><svg width="39" height="39" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <path d="M2 16.4 37 3.2 26.7 36 17 24.7 11.3 32 11.4 21Z" fill="#2146D2" stroke="#2146D2" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M2 16.4 37 3.2 11.4 21Z" fill="#76AEFF" stroke="#76AEFF" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M11.3 32 11.4 21 37 3.2 16.8 23.7Z" fill="#C7DEFF"/>
+ <path d="M16.5 23.7 37 3.2 26.7 36Z" fill="#386BFF" stroke="#386BFF" stroke-width="2" stroke-linejoin="round"/>
+</svg><strong>借名</strong><span>Jieming</span></div>
+  <nav aria-label="工作模式">
+   <button id="maskTab" aria-pressed="true"><i data-icon="mask" data-size="19"></i>文本脱敏</button>
+   <button id="restoreTab" aria-pressed="false"><i data-icon="back" data-size="19"></i>回复还原</button>
+  </nav>
+  <div class="tools">
+   <span class="offline"><b></b>本地运行</span>
+   <div class="relative"><button id="sheets" aria-haspopup="true" aria-expanded="false"><i data-icon="folder"></i><span>会话</span><i data-icon="down" data-size="14"></i></button>
+     <div class="menu" id="sessions" hidden></div>
+   </div>
+   <button class="square" title="如何使用借名" id="help" aria-label="使用指南"><i data-icon="help" data-size="21"></i></button>
+  </div>
+ </div>
+</header>
+<main class="frame">
+ <section class="hero">
+  <div class="intro">
+   <h1><span id="title">给隐私借个名字</span><svg aria-hidden="true" width="34" height="34" fill="none" viewBox="0 0 36 36"><path d="M6 13 9 3M15 17l11-9m-7 18 10-1" stroke="#4876f7" stroke-linecap="round" stroke-width="3.8"/></svg></h1>
+   <p id="subtitle">把敏感信息换成代号，拿到 AI 回复后再一键还原。</p>
+  </div>
+  <div class="art"><svg viewBox="0 0 640 164" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <linearGradient id="wing" x1="403" x2="496" y1="102" y2="14" gradientUnits="userSpaceOnUse"><stop stop-color="#2650ED"/><stop offset=".55" stop-color="#437AFE"/><stop offset="1" stop-color="#77AEFF"/></linearGradient>
+  <linearGradient id="fin" x1="372" y1="93" x2="469" y2="27" gradientUnits="userSpaceOnUse"><stop stop-color="#4D7DFD"/><stop offset="1" stop-color="#95CDFF"/></linearGradient>
+  <linearGradient id="crease" x1="377" x2="475" y1="125" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#102CAC"/><stop offset="1" stop-color="#315EF3"/></linearGradient>
+  <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#CBDDFE" stop-opacity=".7"/><stop offset="1" stop-color="#D6E7FF" stop-opacity=".09"/></linearGradient>
+  <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#96BCFD"/></pattern>
+  <path id="star" d="M0 -8Q1 -1 7 0Q1 1 0 8Q-1 1 -7 0Q-1 -1 0 -8Z"/>
+ </defs>
+ <path d="M288 114Q307 92 332 99C344 63 374 67 397 73C423 42 466 36 497 75C505 69 531 65 538 90C559 85 574 94 581 114Z" fill="url(#mist)"/>
+ <path d="M470 121a29 29 0 0 1 34-19 37 37 0 0 1 68-4q20-5 30 16q18-3 22 7" fill="#fff" opacity=".9"/>
+ <path d="M105 71q2-10 17-10a25 25 0 0 1 47 2q10-3 19 8M521 49q4-9 15-8a18 18 0 0 1 33 0q10 0 14 8" fill="white"/>
+ <path d="M479 141v-18h87v18ZM144 87V75h70v12Z" fill="url(#dots)" opacity=".45"/>
+ <path d="M5 92C74 91 80 149 174 118S249 28 217 43C184 59 228 153 365 100" stroke="#8BAEFC" stroke-width="1.65" stroke-dasharray="5 6" stroke-linecap="round"/>
+ <g class="aircraft">
+  <path d="M315 80L501 17 378 96Z" fill="url(#fin)"/>
+  <path d="M378 96L501 17 382 139Z" fill="url(#crease)"/>
+  <path d="M382 139L407 99 438 110Z" fill="#153ECA"/>
+  <path d="M382 139L396 97 501 17Z" fill="#90C6FF"/>
+  <path d="M396 97L501 17 456 119Z" fill="url(#wing)"/>
+  <path d="M315 80L501 17 378 96 470 33Z" fill="#C9E6FF" opacity=".75"/>
+  <path d="M396 97L500 18 405 97 456 119Z" fill="#B5D8FF" opacity=".56"/>
+  <path d="M325 89l-39 15m37-6-15 6m49-34-43 14" stroke="#5687FC" stroke-linecap="round" stroke-width="1.8" opacity=".62"/>
+ </g>
+ <g transform="translate(247 39) rotate(-16)">
+   <rect x="1" y="3" width="53" height="32" rx="6" fill="#C0D6FF" opacity=".6"/>
+   <rect width="53" height="32" rx="5" fill="white" stroke="#BFD6FF" stroke-width="1.3"/>
+   <path d="M8 10h22M8 22h14m5 0h15" stroke="#AEC9FF" stroke-width="3.2" stroke-linecap="round"/>
+   <rect x="6" y="13.5" width="35" height="5" rx="2.5" fill="#4D7AFF"/>
+ </g>
+ <g transform="translate(105 96) rotate(15)">
+  <rect x="1" y="2" width="32" height="20" rx="3" fill="#D0E0FC"/>
+  <rect width="32" height="20" rx="3" fill="white" stroke="#BCD4FF"/>
+  <path d="M2 2L14 11Q16 13 18 11L30 2" stroke="#80A8FC" stroke-width="1.4"/>
+ </g>
+ <g fill="#5485FE"><use href="#star" transform="translate(184 91) scale(.75)"/><use href="#star" transform="translate(396 33) scale(.78)"/><use href="#star" transform="translate(522 78) scale(.95)"/></g>
+ <g fill="#FFB949"><use href="#star" transform="translate(330 45) scale(1.22)"/><use href="#star" transform="translate(495 119) scale(.9)"/></g>
+ <g fill="#8DB7FF"><circle cx="150" cy="43" r="2"/><circle cx="338" cy="134" r="2.4"/><circle cx="588" cy="65" r="2"/><circle cx="358" cy="39" r="1.6"/><circle cx="193" cy="122" r="1.7"/></g>
+</svg></div>
+ </section>
+ <div id="notice" hidden></div>
+ <div class="pair">
+  <section class="editor panel" id="left" aria-label="文本输入">
+   <div class="bar">
+    <h2><i data-icon="file" data-size="20"></i><span id="inTitle">原始文本</span></h2>
+    <div class="relative">
+     <button id="samples" aria-haspopup="true" aria-expanded="false" class="sample">示例<i data-icon="down" data-size="12"></i></button>
+     <div class="menu" id="examples" hidden></div>
+    </div>
+    <div class="end">
+     <button id="openText" title="导入纯文本文件"><i data-icon="upload" data-size="16"></i>导入</button><span class="divider"></span>
+     <button id="clear" title="清空当前输入"><i data-icon="trash" data-size="16"></i>清空</button>
+    </div>
+   </div>
+   <div class="area">
+    <div class="paper" id="under" aria-hidden="true"></div>
+    <textarea id="input" class="paper" aria-label="原始文本" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="粘贴文本，或拖入纯文本文件…"></textarea>
+    <button id="pick" class="floating" hidden><i data-icon="plus" data-size="16"></i>设为脱敏词</button>
+   </div>
+   <div class="base">
+    <button id="paste" class="secondary"><i data-icon="clipboard" data-size="16"></i>粘贴<span class="kbd">Ctrl V</span></button>
+    <span id="selectNote">划选文字可手动脱敏</span>
+    <span id="length" class="end"></span>
+   </div>
+  </section>
+  <div class="arrow" aria-hidden="true"><i data-icon="right" data-size="20"></i></div>
+  <section class="editor panel" id="right" aria-label="处理结果">
+   <div class="bar">
+    <h2><span class="blue" id="resultIcon"><i data-icon="mask" data-size="21"></i></span><span id="outTitle">脱敏预览</span></h2>
+    <span id="counter"></span>
+    <div class="end">
+     <button id="saveText" title="下载结果为 TXT" aria-label="下载结果"><i data-icon="download"></i></button>
+     <span class="divider"></span>
+     <button id="expand" aria-label="放大预览" title="放大预览"><i data-icon="expand"></i></button>
+    </div>
+   </div>
+   <div class="area"><div class="paper" id="out" tabindex="0" role="region" aria-label="预览内容"></div></div>
+   <div class="base">
+    <div class="attach"><label><input type="checkbox" id="prompt" class="switch">附上 AI 提示词</label><button class="square" id="promptAbout" aria-label="查看提示词"><i data-icon="info" data-size="15"></i></button></div>
+    <span id="auditNote" hidden></span>
+    <button id="copy" class="primary end" title="Ctrl + Enter"><i data-icon="copy"></i><span id="copyLabel">复制脱敏文本</span></button>
+   </div>
+  </section>
+ </div>
+ <section class="panel list">
+   <div class="bar">
+    <h2><i data-icon="list" data-size="20"></i><span id="listTitle">脱敏清单</span><span id="badge"></span></h2>
+    <div class="end" id="listTools">
+     <button id="rules"><i data-icon="rules" data-size="17"></i>识别规则</button>
+     <button id="add" class="secondary"><i data-icon="plus" data-size="17"></i>添加词语</button>
+    </div>
+    <div id="checkStats" class="end" hidden></div>
+   </div>
+   <div id="audit"></div>
+   <div id="rows"></div>
+   <div id="more"></div>
+ </section>
+ <footer><i data-icon="lock" data-size="15"></i><span>只在本机处理，默认不保存。识别可能有遗漏，复制前请检查预览。</span></footer>
+</main>
+<input id="txtFile" type="file" accept=".txt,.md,.log,.json,.csv,.yaml,.yml,.tsv,.srt,.vtt,.xml,.js,.py,.env,text/plain" hidden>
+<input id="jmFile" type="file" accept=".jm" hidden>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="drop" hidden>松开以导入文件</div>
+<script>// Original UTF-16 offsets are also textarea selection offsets. No normalization
+// before matching, so a round-trip can preserve spacing and punctuation.
+(() => {
+  'use strict';
+
+  const v4 = /^(?:\d{1,3}\.){3}\d{1,3}$/;
+  function ipv4(value) {
+    return v4.test(value) && value.split('.').every(x => Number(x) <= 255);
+  }
+
+  // Names must first be introduced in an explicit context. A short prefix
+  // tree finds subsequent mentions without rescanning the document per name.
+  function people(text, add) {
+    const names = new Map();
+    const label = /(?:联系人(?:姓名)?|负责人(?:姓名)?|收件人|发件人|申请人|经办人|对接人|收货人|姓名|签名|主讲人|受访者|作者|抄送人|项目经理|客户经理|(?:\b(?:contact(?: person)?|full[ _-]?name|name|owner|recipient|author|assignee)\b(?=[\s"']*[=:：])))["'”]?[ \t]*(?:(?:是|为)?[：:=]|是|为)?[ \t]*["'“‘【\x60]?/gi;
+    const chinese = /^([\p{Script=Han}]{2,4}?)(?=$|[^\p{Script=Han}]|请|会在|会于|负责|发送|发来|确认|整理|审核|签收|收到|您好|先生|女士|老师|同学|电话|邮箱|手机|联系|提交|表示|跟进|提供|已|的|和|与|在|于|说|把|给|来|是|将|需|进行|明天|今天|昨天)/u;
+    const latin = /^[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{1,24}(?:[-'][A-Z]?[a-z]{1,20})?(?:[ \t]+(?:[A-Z]\.[ \t]+)?[A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ]{1,24}(?:[-'][A-Z]?[a-z]{1,20})?){0,2}(?![a-zA-Z@_\d-]|\.\w)/;
+    // A field delimiter also admits uncommon surnames. Unpunctuated prose
+    // ("负责人配合", "联系人有误") needs an extra signal.
+    const surname = /^[丁万上丛严乐乔习于云井仇付令仲任伍伏何余侯俞倪傅元全兰关冯凌凝凤刘劳包区华卓单南卜卢卫古史叶司吉向吕吴周和唐喻夏奚姚姜娄孔孙孟季宁安宋宗宣宫容封尉尤尹屈屠岑岚岳崔嵇左帅席常平庄应庞康廉廖张彭徐慕戈戎成戚戴房支文方施时昌明易晁晏景曲曹曾朱李杜杨杭林柏柯柳柴栗梁梅樊欧武段殷毕毛水江池汤汪沈沙洪温游滑滕潘熊狄王甄甘田申白皮盛瞿石祁祖祝禹秦程穆窦章童符管米纪缪罗羊翁翟聂肖胡胥臧舒艾芮花苏苗范茅茹荀荆荣莫萧葛董蒋蒲蓝蔡薛虞袁裘裴褚覃解詹许谈谢谭贝贡贲费贺贾赖赵路车辛边连迟邓邝邢邬邰邱邴邵邹郁郎郑郝郭金钟钱闫闵闻阎阚阮阳阿陆陈陶隋雷霍靳韦韩项顾颜饶马骆高魏鲁鲍黄黎齐龍龙龚]/;
+    const reject = /^(?:暂无|暂未|未知|未填|未定|未设|未指|待定|待补|待填|待确|待指|待分|待通|不详|不明|不限|没有|一名|应该|如何|请|需要|负责|确认|信息|相关|签字|联系方式|联系|电话|座机|地址|手机|号码|邮箱|姓名|名称|邮件|项目|部门|团队|公司|研发|产品|设计|技术|业务|同事|经理|老师|用户|本次|安排|提交|审核|意见|变更|您好|你好|保密|明天|今天|昨天|更新|执行|处理|修改|查看|沟通|名单|本人|自己|未知姓名|不存在|测试|示例|Unknown\b|None\b|Null\b|Admin\b|Example\b|Team\b|Support\b|Test\b|Project\b)|(?:小组|部门|团队|公司|经理|负责|项目|中心|管理|人员|信息|电话|邮箱|名字|同事|同学|主任|老师|客户|确认|处理|签名|签字|联系|审核|填写|不详|待定|如下|配置|列表|方式|表格|未定|资料|工作|变更|缺失|时间|为空|地址|岗位|错误|不变|安排|开会)$/;
+    for (const m of text.matchAll(label)) {
+      const tail = text.slice(m.index + m[0].length, m.index + m[0].length + 180);
+      const value = chinese.exec(tail)?.[1] || latin.exec(tail)?.[0];
+      if (!value || reject.test(value)) continue;
+      const isLatin = /^[A-ZÀ-ÖØ-Þ]/.test(value);
+      if (!isLatin && !surname.test(value) && !/[：:=]/.test(m[0])) continue;
+      let node = names;
+      for (let i = 0; i < value.length; i++) {
+        if (!node.has(value[i])) node.set(value[i], new Map());
+        node = node.get(value[i]);
+      }
+      node.kind = isLatin ? 'latin' : 'han';
+    }
+    if (!names.size) return;
+    for (let i = 0; i < text.length; i++) {
+      let node = names;
+      let end = i;
+      for (let j = i; j < text.length && (node = node.get(text[j])); j++) {
+        if (node.kind === 'han' || (node.kind === 'latin' &&
+            !/[a-zA-Z\d_]/.test(text[i - 1] || '') && !/[a-zA-Z\d_]/.test(text[j + 1] || ''))) {
+          end = j + 1;
+        }
+      }
+      if (end > i) add(i, end, 'person');
+    }
+  }
+
+  function network(text, add) {
+    // Parse authority and path separately. Preserve public links, but include
+    // the whole URL when it contains credentials or points to a local service.
+    for (const m of text.matchAll(/\b[a-z][a-z\d+.-]{1,22}:\/\/[^\s<>"'“”‘’\x60，。；！？、（）【】]+/gi)) {
+      let n = m[0].length;
+      while (n && /[),.;!?}]/.test(m[0][n - 1])) n--;
+      const url = m[0].slice(0, n);
+      const authority = url.slice(url.indexOf('//') + 2).split(/[/?#]/, 1)[0];
+      const host = authority.replace(/:\d+$/, '').toLowerCase();
+      if (authority.includes('@')) add(m.index, m.index + url.length, 'secret');
+      else if (ipv4(host) || /^[\w-]+$/.test(host) ||
+          /\.(?:local|lan|internal|intranet|corp|home\.arpa|localdomain|localhost)\.?$/.test(host) ||
+          /^\[(?:::1|f[cd][\da-f]{2}:[\da-f:]+|fe[89ab][\da-f]:[\da-f:]+)\]$/.test(host)) {
+        add(m.index, m.index + url.length, 'ip');
+      }
+    }
+    for (const m of text.matchAll(/(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)/g)) {
+      if (ipv4(m[0])) add(m.index, m.index + m[0].length, 'ip');
+    }
+    for (const m of text.matchAll(/(?<![\w@.-])(?:[\w-]+\.)+(?:local|lan|internal|intranet|corp|home\.arpa|localdomain|localhost)\b/gi)) {
+      add(m.index, m.index + m[0].length, 'ip');
+    }
+  }
+
+  // Quoting establishes an unambiguous end. For unquoted paths, keep spaces
+  // inside a directory or filename, stopping before prose or another field.
+  function paths(text, add) {
+    const roots = /(?<![A-Za-z0-9])(?:[A-Za-z]:[\\/](?!\/)|\\\\(?:\?\\(?:[A-Za-z]:\\|UNC\\)|[^\\/:*?"<>|\s]+\\)|~\/|\/(?:Users|home|root|mnt)\/)/gi;
+    const quotes = { '"': '"', "'": "'", '“': '”', '‘': '’', '\x60': '\x60', '《': '》', '「': '」' };
+    const stop = /[\r\n\t"'“”‘’\x60<>|，。：；！？、《》「」【】,;!?*:]/;
+    // A decimal version inside "v1.0 项目" is not a file extension.
+    const extension = /\.[a-zA-Z][a-zA-Z\d]{0,9}$/;
+    let m;
+    while ((m = roots.exec(text))) {
+      const start = m.index;
+      const rootEnd = roots.lastIndex;
+      const quoted = quotes[text[start - 1]];
+      let end = rootEnd;
+      while (end < text.length) {
+        const c = text[end];
+        if (quoted) {
+          if (c === quoted || c === '\r' || c === '\n') break;
+        } else {
+          if (stop.test(c)) break;
+          if (/\s/.test(c)) {
+            const next = text.slice(end + 1, end + 257);
+            if (/^(?:\s|[A-Za-z]:|\\\\|~\/|\/|\w+@)/.test(next) ||
+                /^[^\\/]*\s[\\/]/.test(next) ||
+                extension.test(text.slice(Math.max(start, end - 11), end)) ||
+                !/^[^:：\r\n\t@=<>|，。；！？、;"'\x60]*?(?:[\\/]|[.][a-zA-Z\d]{1,10}(?!\w))/.test(next)) break;
+          }
+          if (/[\u3400-\u9fff]/.test(c) && extension.test(text.slice(Math.max(start, end - 11), end)) &&
+              !/^[^\s，。；、'"<>|：:]*[\\/]/.test(text.slice(end, end + 256))) break;
+        }
+        end++;
+      }
+      roots.lastIndex = end;
+      if (end <= rootEnd) continue;
+      if (!quoted) while (end > rootEnd && /[.\s]/.test(text[end - 1])) end--;
+      let value = text.slice(start, end);
+      if (!quoted) {
+        for (const [left, right] of [['(', ')'], ['（', '）'], ['[', ']'], ['{', '}']]) {
+          if (value.endsWith(right) && value.split(right).length > value.split(left).length) value = value.slice(0, -1);
+        }
+      }
+      if (value.length > m[0].length) add(start, start + value.length, 'path');
+    }
+  }
+
+  function secrets(text, add, scan) {
+    const begin = /-----BEGIN (?:[A-Z0-9-]+ ){0,4}PRIVATE KEY-----/g;
+    let block;
+    while ((block = begin.exec(text))) {
+      const close = block[0].replace('BEGIN', 'END');
+      const pos = text.indexOf(close, begin.lastIndex);
+      begin.lastIndex = pos < 0 ? text.length : pos + close.length;
+      add(block.index, begin.lastIndex, 'secret');
+    }
+    scan('secret', /(?<![a-zA-Z\d])(?:sk[-_]|rk_(?:test|live)_|gh[pousr]_|github_pat_|glpat-|xox[baprs]-|npm_|hf_|AIza|AKIA|ASIA|pypi-|ya29\.|whsec_|SG\.)[\w-]{8,}(?:\.[\w-]+)*={0,2}/g);
+    scan('secret', /\beyJ[\w-]{3,}\.[\w-]{3,}\.[\w-]{3,}/g);
+    scan('secret', /(?:\bBearer|(?:\bAuthorization[ \t]*[：:=][ \t]*Basic))[ \t]+([a-z\d_+.~\/=-]+)/gi);
+    // A Cookie header may contain several semicolon-separated credentials.
+    // A quoted JSON value is handled below so adjacent properties survive.
+    scan('secret', /(?:\b(?:set-)?cookie|Cookie值)["']?[ \t]*[:：=][ \t]*([^\s"'“‘\x60][^\r\n]*)/gi);
+
+    const label = /(?:api[-_ ]?key|access[-_ ]?key(?:[-_ ]?(?:id|secret))?|private[-_ ]?key|token|secret(?:[-_ ]?key)?|password|passwd|pwd|passphrase|auth(?:orization)?|session[-_ ]?id|client[-_ ]?key|signature|cookie值?|密钥|密码|口令|令牌|凭证)["'”]?[ \t]*(?:[:=：]|是|为)[ \t]*(?:(?:bearer|basic)[ \t]+)?/gi;
+    const quoted = { '"': '"', "'": "'", '“': '”', '‘': '’', '\x60': '\x60' };
+    let m;
+    while ((m = label.exec(text))) {
+      let start = label.lastIndex;
+      const quote = quoted[text[start]];
+      if (quote) start++;
+      let end = start;
+      while (end < text.length && text[end] !== '\r' && text[end] !== '\n') {
+        if (quote) {
+          if (text[end] === quote) break;
+          if (text[end] === '\\' && end + 1 < text.length) end++;
+        } else if (/[\s,;"'\x60<>“”‘’，。；、）】]/.test(text[end]) ||
+            (text[end] === '&' && /^&[\w.-]+=/.test(text.slice(end, end + 128)))) break;
+        end++;
+      }
+      if (end > start) add(start, end, 'secret');
+      label.lastIndex = end;
+    }
+  }
+
+  globalThis.JMDetect = function JMDetect(text) {
+    const matches = [];
+    function add(start, end, type) {
+      matches.push({ start, end, type });
+    }
+    // Optional capture isolates a value from its label.
+    function scan(type, pattern) {
+      for (const m of text.matchAll(pattern)) {
+        const end = m.index + m[0].length;
+        add(end - (m[1] || m[0]).length, end, type);
+      }
+    }
+
+    scan('email', /(?<![\w%+.-]|[\w%+.-]')[\w%+-]+(?:[.'][\w%+-]+)*@(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z]{2,63}(?![a-z\d-])/gi);
+    scan('phone', /(?<!\d)(?:(?:\+?86|0086|\(\+?86\)|（\+?86）)[ \t-]?)?1[3-9]\d(?:[ \t‐‑–—-]?\d){8}(?!\d)/g);
+    scan('phone', /(?<!\d)(?:(?:\+86|0086)[ -]?)?(?:\(?0(?:10|2\d|[3-9]\d{2})\)?|（0(?:10|2\d|[3-9]\d{2})）)[ -]?\d{3,4}[ -]?\d{4}(?:[-转]\d{1,6})?(?!\d)/g);
+    scan('phone', /(?<![\d.])\+[1-9](?:[ \t.-]?\(?\d\)?){7,14}(?!\d)/g);
+    scan('id', /(?<!\d)\d{6}[ -]?(?:18|19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[ -]?\d{3}[\dXx](?!\d)/g);
+    scan('id', /(?:身份证(?:件)?|证件|护照|银行卡|信用卡|社保卡|工号|学号)(?:号(?:码)?)?["'”]?(?:[ \t]*[:=：])?[ \t]*["'“]?([a-z\d-]{4,30})\b/gi);
+    scan('id', /(?:银行卡|信用卡)(?:号(?:码)?)?(?:[ \t]*[:=：])?[ \t]*(\d(?:[ -]?\d){12,18})\b/g);
+    people(text, add);
+    network(text, add);
+    paths(text, add);
+    secrets(text, add, scan);
+
+    // Prefer full same-type spans. Preserve cross-type intersections for the
+    // policy layer (e.g. an IP and a password inside a single connection URL).
+    const seen = new Map();
+    return matches.sort((a, b) => a.start - b.start || b.end - a.end).filter(m => {
+      if (m.end <= (seen.get(m.type) || 0)) return false;
+      seen.set(m.type, m.end);
+      return true;
+    });
+  };
+})();
+;
+// Compare written quantities independently of order. Avoid floating-point rounding
+// or unit conversion. Preserve the original spelling for the review panel.
+(() => {
+  'use strict';
+
+  const units = new Map();
+  for (const group of [
+    '% percent 百分比', '‰ 千分比', '个百分点 percentage-point percentage-points',
+    'CNY ¥ 元 人民币 人民币元 RMB yuan', 'USD $ 美元 美金 dollars dollar',
+    'EUR € 欧元 euro euros', 'GBP £ 英镑', 'JPY 日元 yen', 'HKD 港元 港币',
+    'ns 纳秒 nanosecond nanoseconds', 'μs µs us 微秒 microsecond microseconds',
+    'ms 毫秒 millisecond milliseconds', 's 秒 秒钟 sec secs second seconds',
+    'min 分钟 分 mins minute minutes', 'h 小时 时 hr hrs hour hours',
+    'd 天 日 day days', '周 星期 week weeks', '月 个月 month months', '年 year years',
+    'kg 千克 公斤 kilogram kilograms', 'g 克 gram grams', 'mg 毫克', 'μg µg 微克',
+    't 吨 tonne tonnes', 'lb lbs 磅', 'm 米 公尺 meter meters metre metres',
+    'mm 毫米', 'cm 厘米 公分', 'dm 分米', 'km 千米 公里 kilometer kilometers kilometre kilometres',
+    'μm µm 微米', 'nm 纳米', 'inches inch 英寸', 'ft 英尺', 'mi 英里 miles mile',
+    'm² m2 平米 平方米', 'km² km2 平方公里 平方千米', 'm³ m3 立方米',
+    'L l 升 liter liters litre litres', 'mL ml 毫升', '°C ℃ 摄氏度', '°F ℉ 华氏度',
+    '° 度', 'km/h 公里/小时', 'm/s 米/秒', 'Hz 赫兹', 'kHz 千赫', 'MHz 兆赫', 'GHz 吉赫',
+    'W 瓦 瓦特', 'kW 千瓦', 'MW 兆瓦', 'Wh 瓦时', 'kWh 千瓦时', 'V 伏 伏特', 'A 安培',
+    'b bit bits 比特', 'B byte bytes 字节', 'KB 千字节', 'MB 兆字节', 'GB 吉字节',
+    'px 像素', 'fps 帧/秒', '人 people person persons', '次 times', '页 page pages',
+    '个', '份', '项', '条', '台', '倍', '字', '行', '名', '件', '组', '家', '张',
+    'token tokens',
+    ...('kB TB PB KiB MiB GiB TiB kb Kb Mb Gb Tb bps kbps Kbps Mbps Gbps Bps KBps MBps GBps ' +
+        'kB/s KB/s MB/s GB/s KiB/s MiB/s GiB/s kb/s Mb/s Gb/s K mA mAh Ah mW kV ' +
+        'Pa kPa MPa bar rpm dpi dB dBm pt').split(' ')
+  ]) {
+    const [unit, ...aliases] = group.split(' ');
+    for (const spelling of [unit, ...aliases]) units.set(spelling, unit);
+  }
+
+  const escape = s => s.replace(/[.*+?^{}$()|[\]\\]/g, '\\$&');
+  const alternatives = values => Array.from(values).sort((a, b) => b.length - a.length).map(escape).join('|');
+  const space = '[ \\t]{0,8}';
+  const latin = Array.from(units.keys()).filter(x => /[a-zA-Z]/.test(x));
+  const other = Array.from(units.keys()).filter(x => !/[a-zA-Z]/.test(x));
+  const suffix = new RegExp(space + '((?:per cent|percentage points?|' + alternatives(latin) + ')(?![a-zA-Z])|' + alternatives(other) + ')', 'uy');
+  const per = new RegExp(space + '(?:/|per[ \\t])' + space +
+    '((?:milliseconds?|ms|seconds?|sec|s|minutes?|min|hours?|hr|h|days?|d|weeks?|months?|years?)(?![a-zA-Z])|毫秒|秒|分钟|小时|天|日|周|月|年)', 'uy');
+  const magnitude = new RegExp(space + '(万亿|亿|万|hundred|thousand|million|billion|trillion)(?![a-zA-Z])', 'uy');
+  const currencies = '人民币|美元|欧元|英镑|日元|港元|US\\$|USD|CNY|RMB|EUR|GBP|JPY|HKD|[$¥€£]';
+  const nextAmount = new RegExp(space + '[+-]?[\\d.]', 'uy');
+  const numerals = '零〇一二两三四五六七八九十百千';
+  const zh = '[' + numerals + ']{1,12}';
+  const digit = '(?:\\d{1,2}|[' + numerals + ']{1,3})';
+  const enOnes = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+  const enTens = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+  const withTitles = words => alternatives(words.flatMap(x => [x, x[0].toUpperCase() + x.slice(1)]));
+  const en = '(?<![a-zA-Z])(?:' + withTitles(enOnes) + '|(?:' + withTitles(enTens) + ')(?:[- ](?:' + withTitles(enOnes.slice(1, 10)) + '))?)(?![a-zA-Z])';
+  const months = 'January February March April May June July August September October November December'.split(' ');
+  const month = alternatives(months.flatMap(x => [x, x.slice(0, 3)])) + '\\.?';
+  const part = '[a-zA-Z\\d-]+(?:\\.[a-zA-Z\\d-]+)*';
+  const release = '(?:-' + part + ')?(?:\\+' + part + ')?';
+  const number = '(?:(?:\\d{1,3}(?:,\\d{3})+(?!\\d)|\\d+)(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?';
+
+  // Structured forms win over individual digits. Bound the optional whitespace
+  // so long, malformed fragments can also be scanned in linear time.
+  const pattern = [
+    '(?:(?<![a-zA-Z])(?:[vV](?:ersion)?)|版本)' + space + '(?<ver>\\d+(?:\\.\\d+)*' + release + ')',
+    '(?<year>\\d{4}|[' + numerals + ']{4})' + space + '(?:年|[-/.])' + space +
+      '(?<month>' + digit + ')' + space + '(?:月|[-/.])' + space + '(?<day>' + digit + ')(?!\\d)(?:' + space + '[日号])?',
+    '(?<cm>' + digit + ')' + space + '月' + space + '(?<cd>' + digit + ')' + space + '[日号]',
+    '(?<ambiguous>\\d{1,2}[-/]\\d{1,2}[-/]\\d{4})(?!\\d)',
+    '(?<em>' + month + ') +(?<ed>\\d{1,2})(?:st|nd|rd|th)?(?:,? +(?<ey>\\d{4}))?(?!\\d)',
+    '(?<de>\\d{1,2})(?:st|nd|rd|th)? +(?<me>' + month + ')(?:,? +(?<ye>\\d{4}))?(?![a-zA-Z])',
+    '(?:(?<ampm>上午|下午|晚上|中午|凌晨)' + space + ')?(?<hh>' + digit + ')' +
+      '(?::(?<mm>\\d{2})(?::(?<ss>\\d{2}))?|[点时](?<min>' + digit + '(?=分)|半)分?|点(?<oclock>钟)?(?![零〇一二两三四五六七八九\\d])|(?=' + space + '[aApP][mM]\\b))' +
+      '(?:' + space + '(?<meridian>[aApP][mM])\\b)?',
+    '(?<dotted>\\d+(?:\\.\\d+){2,}' + release + ')',
+    '(?:(?<leadingSign>(?<![\\da-zA-Z])[+±-])?(?<prefix>' + currencies + '|百分之|千分之)' + space + ')?' +
+      '(?<sign>(?<![\\da-zA-Z])[+±-])?(?<n>' + number + '|' + zh + '(?:点[零〇一二三四五六七八九]+)?|' + en + ')'
+  ].join('|');
+
+  function chinese(s) {
+    const [whole, fraction] = s.split('点');
+    const figures = str => str.replace(/[零〇一二两三四五六七八九]/g, c => '001223456789'[numerals.indexOf(c)]);
+    let digits = figures(whole);
+    if (/[十百千]/.test(digits)) {
+      let count = 0, digit = null;
+      for (const c of digits) {
+        const scale = {十: 10, 百: 100, 千: 1000}[c];
+        if (scale) {
+          count += (digit ?? 1) * scale;
+          digit = null;
+        } else digit = Number(c);
+      }
+      digits = String(count + (digit ?? 0));
+    }
+    return digits + (fraction ? '.' + figures(fraction) : '');
+  }
+
+  function canonical(s) {
+    if (/^[\d.]/.test(s)) return s.replace(/,/g, '').replace(/^\./, '0.').replace('E', 'e');
+    if (/^[A-Za-z]/.test(s)) {
+      const [a, b] = s.toLowerCase().split(/[- ]/);
+      if (enOnes.includes(a)) return String(enOnes.indexOf(a));
+      return String((enTens.indexOf(a) + 2) * 10 + (b ? enOnes.indexOf(b) : 0));
+    }
+    return chinese(s);
+  }
+
+  function key(g, text, scanner) {
+    if (g.ver || g.dotted) return 'v:' + (g.ver || g.dotted);
+    // A trailing four-digit year does not determine month/day order.
+    if (g.ambiguous) return 'ambiguous:' + g.ambiguous.replace(/-/g, '/');
+    if (g.day || g.cd || g.ed || g.de) {
+      const monthName = g.em || g.me;
+      const m = monthName ? months.findIndex(x => x.startsWith(monthName.slice(0, 3))) + 1 : +canonical(g.month || g.cm);
+      return 'date:' + (g.year ? canonical(g.year) : g.ey || g.ye || '') + '/' + m + '/' + +canonical(g.day || g.cd || g.ed || g.de);
+    }
+    if (g.hh) {
+      if (g.hh === '一' && !g.ampm && !g.min && !g.mm && !g.oclock) return null;
+      let h = +canonical(g.hh);
+      const mins = g.min === '半' ? 30 : +canonical(g.mm || g.min || '0');
+      if (g.meridian || g.ampm) {
+        const pm = g.meridian ? /^p/i.test(g.meridian) : /下午|晚上|中午/.test(g.ampm);
+        h = h % 12 + (pm ? 12 : 0);
+      }
+      return 'time:' + h + ':' + mins + ':' + (g.ss || '');
+    }
+    const take = regex => {
+      regex.lastIndex = scanner.lastIndex;
+      const match = regex.exec(text);
+      if (!match) return '';
+      // The second symbol in "$25 £10" belongs to the next amount.
+      if (/^[$¥€£]$/.test(match[1]) || (g.prefix && /^[A-Z]{3}$/.test(match[1]))) {
+        nextAmount.lastIndex = regex.lastIndex;
+        if (nextAmount.test(text)) return '';
+      }
+      scanner.lastIndex = regex.lastIndex;
+      return match[1];
+    };
+    const multiplier = take(magnitude);
+    const unit = take(suffix);
+    // Bare number words such as "one" and "一" are too ambiguous in prose.
+    if (!g.prefix && !unit && !multiplier && !/^[\d.]/.test(g.n)) return null;
+    const prefix = ({百分之: '%', 千分之: '‰', 'US$': 'USD'})[g.prefix] || units.get(g.prefix);
+    const tail = unit === 'per cent' ? '%' : unit.startsWith('percentage point') ? '个百分点' : units.get(unit);
+    const label = prefix && tail && prefix !== tail ? prefix + '/' + tail : prefix || tail || '';
+    const period = take(per);
+    const amount = (g.leadingSign || '') + (g.sign || '') + canonical(g.n);
+    return [amount, multiplier, period ? label + '/' + units.get(period) : label].join('|');
+  }
+
+  function count(raw) {
+    const text = raw.replace(/[０-９ａ-ｚＡ-Ｚ％＋．－：／＄]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+      .replace(/[\u00a0\u202f\u3000]/g, ' ').replace(/−/g, '-').replace(/￥/g, '¥');
+    const totals = new Map();
+    const scanner = new RegExp(pattern, 'gu');
+    let match, total = 0;
+    while ((match = scanner.exec(text))) {
+      const id = key(match.groups, text, scanner);
+      if (id === null) continue;
+      if (!totals.has(id)) totals.set(id, { value: raw.slice(match.index, scanner.lastIndex), count: 0 });
+      totals.get(id).count++;
+      total++;
+    }
+    return {totals, total};
+  }
+
+  function difference(a, b) {
+    const result = [];
+    for (const [id, item] of a) {
+      const count = item.count - (b.get(id)?.count || 0);
+      if (count > 0) result.push({value: item.value, count});
+    }
+    return result;
+  }
+
+  globalThis.JMAudit = function (before, after) {
+    const {totals: a, total} = count(before);
+    const {totals: b} = count(after);
+    return {missing: difference(a, b), added: difference(b, a), total};
+  };
+})();
+;
+/* Stateless transforms except for the current sheet's stable codebook. */
+(() => {
+  'use strict';
+  const detectors = [
+    ['person','姓名'], ['email','邮箱'], ['phone','电话'], ['path','路径'],
+    ['ip','网络'], ['secret','凭据'], ['id','证件']
+  ];
+  const automatic = detectors.map(([type])=>type);
+  const names = {...Object.fromEntries(detectors),project:'项目',org:'机构',custom:'自定'};
+  const limit = 120000;
+  const owned = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+  const fresh = () => ({raw:'',reply:'',terms:[],disabled:[],keep:[],book:new Map(),sent:null,prompt:false,sample:''});
+  const nameList = Object.values(names).join('|');
+  const tokenRE = new RegExp('\\[(?:'+nameList+')-[A-Z2-9]{4}\\]', 'g');
+  const possibleRE = new RegExp('[\\[【［]\\s*(?:'+nameList+')\\s*[-_ －—]\\s*[A-Za-z0-9]{1,10}\\s*[\\]】］]', 'g');
+  function code(type, used) {
+    const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for(let i=0;i<32;i++){
+      let r=crypto.getRandomValues(new Uint8Array(4));
+      const key='['+names[type]+'-'+Array.from(r,n=>abc[n%32]).join('')+']';
+      if(!used.has(key)) return key;
+    }
+    throw Error('无法生成唯一代号，请新建会话。');
+  }
+  function regions(s) {
+    const a=JMDetect(s.raw).filter(x=>!s.disabled.includes(x.type));
+    // Union overlapping spans so a custom substring cannot expose a credential's suffix.
+    for(const {value,type} of s.terms){
+      if(!value) continue;
+      let i=-1;
+      while((i=s.raw.indexOf(value,i+1))!==-1){
+        a.push({type,start:i,end:i+value.length,manual:true});
+        if(a.length>60000) throw Error('匹配过于密集，请缩小范围或移除过短的自定义词。');
+      }
+    }
+    a.sort((x,y)=>x.start-y.start || y.end-x.end || Number(!!y.manual)-Number(!!x.manual));
+    const spans=[];
+    for(const item of a){
+      const last=spans.at(-1);
+      if(!last || item.start>=last.end) spans.push({...item});
+      else {
+        if(item.type==='secret') last.type='secret';
+        last.end=Math.max(last.end,item.end);
+      }
+    }
+    if(spans.length>5000) throw Error('匹配超过 5,000 处，请分段处理。');
+    return spans;
+  }
+  function transform(text, spans, pick) {
+    let cursor=0, output='', compare='';
+    const highlights=[];
+    for(const x of spans){
+      const body=text.slice(cursor,x.start);
+      output+=body;
+      compare+=body+' ';
+      const start=output.length;
+      output+=pick(x);
+      highlights.push({...x,start,end:output.length});
+      cursor=x.end;
+    }
+    return {output:output+text.slice(cursor),compare:compare+text.slice(cursor),highlights};
+  }
+  function mask(s) {
+    if(s.raw.length>limit) throw Error('原文超过 12 万字符，请分段处理。');
+    const arr=regions(s);
+    const existing=new Set(s.raw.match(tokenRE)||[]);
+    const used=new Set([...existing,...s.book.values()]);
+    const items=new Map(),literal=new Set(s.keep);
+    const source=[];
+    for(const span of arr) {
+      const value=s.raw.slice(span.start,span.end);
+      if(!items.has(value)){
+        const type=span.type;
+        const prev=s.book.get(value);
+        const key=prev?.startsWith('['+names[type]+'-') && !existing.has(prev) ? prev : code(type,used);
+        used.add(key);
+        items.set(value,{value,type,key,count:0,keep:literal.has(value),idx:items.size});
+      }
+      const rec=items.get(value);
+      rec.count++;
+      if(!rec.keep) source.push({...span,type:rec.type,key:rec.key,idx:rec.idx});
+    }
+    const all=[...items.values()];
+    // Do not retain abandoned keystrokes in the live book.
+    s.book=new Map(all.map(x=>[x.value,x.key]));
+    const result=transform(s.raw,source,x=>x.key);
+    if(result.output.length>limit) throw Error('脱敏结果超过 12 万字符，请分段处理。');
+    return {...result,source,all,entries:all.filter(x=>!x.keep)};
+  }
+  const snapshot = r => ({entries:r.entries.map(({value,type,key,count})=>({value,type,key,count})),compare:r.compare});
+  function restore(reply,shot) {
+    if(reply.length>limit) throw Error('回复超过 12 万字符，请分段处理。');
+    const items=shot.entries.map((it,idx)=>({...it,idx,seen:0}));
+    const dict=new Map(items.map(it=>[it.key,it]));
+    const unknown=new Set();
+    const source=[];
+    let bytes=reply.length;
+    for(const hit of reply.matchAll(possibleRE)){
+      const e=dict.get(hit[0]);
+      if(!e){unknown.add(hit[0]); continue;}
+      bytes+=e.value.length-hit[0].length;
+      if(bytes>1000000 || source.length>=10000) throw Error('还原结果过长，请检查是否有大量重复的代号。');
+      e.seen++;
+      source.push({start:hit.index,end:hit.index+hit[0].length,idx:e.idx,type:e.type,key:e.key});
+    }
+    const result=transform(reply,source,x=>dict.get(x.key).value);
+    const audit=JMAudit(shot.compare,result.compare);
+    return {...result,all:items,source,unknown:[...unknown],audit,changes:items.filter(x=>x.count!==x.seen)};
+  }
+
+  // Only propose an edit when one unambiguous, non-placeholder span
+  // accounts for the entire numerical difference on a second comparison.
+  function singleEdit(reply,shot,r){
+    const {missing,added}=r.audit;
+    if(!reply.trim()||missing.length!==1||added.length!==1||r.changes.length||r.unknown.length)return null;
+    const from=added[0].value,to=missing[0].value;
+    if(added[0].count!==1||missing[0].count!==1||from.length>32||to.length>32)return null;
+    const start=reply.indexOf(from),end=start+from.length;
+    if(start<0||reply.lastIndexOf(from)!==start||r.source.some(x=>x.start<end&&start<x.end))return null;
+    const corrected=reply.slice(0,start)+to+reply.slice(end);
+    if(corrected.length>limit)return null;
+    let offset=0,delta=0;
+    r.source.forEach((x,i)=>{
+      if(x.end<=start){offset+=1-(x.end-x.start);delta=r.highlights[i].end-x.end;}
+    });
+    const compare=r.compare.slice(0,start+offset)+to+r.compare.slice(end+offset);
+    const check=JMAudit(shot.compare,compare);
+    if(check.missing.length||check.added.length)return null;
+    return {from,to,corrected,start:start+delta,end:end+delta};
+  }
+
+  // A .jm file holds one sheet only. The version fixes the algorithm and cost.
+  const enc=new TextEncoder();
+  const header=enc.encode('JM01');
+  async function derive(password,salt) {
+    if(!globalThis.crypto?.subtle) throw Error('当前环境不支持 Web Crypto，请用新版浏览器在本机打开。');
+    const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  async function seal(s,password) {
+    if(password.length<10 || !password.trim()) throw Error('请使用至少 10 个字符的口令。');
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const plain=enc.encode(JSON.stringify({...s,sample:'',book:[...s.book]}));
+    if(plain.length>7_999_952) throw Error('会话过大，请分段保存。');
+    const key=await derive(password,salt);
+    const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:header},key,plain);
+    return new Blob([header,salt,iv,sealed],{type:'application/octet-stream'});
+  }
+  function validate(s) {
+    const str=(x,max=limit)=>typeof x==='string'&&x.length<=max;
+    const typed=x=>owned(names,x.type)&&str(x.value)&&x.value;
+    const validKey=k=>str(k,12)&&k.match(tokenRE)?.[0]===k;
+    const arr=(a,fn,max=5000)=>Array.isArray(a)&&a.length<=max&&a.every(fn);
+    const distinct=a=>a.length===new Set(a).size;
+    const bounded=(a,fn)=>a.reduce((n,item)=>n+fn(item),0)<=limit;
+    if(!str(s.raw)||!str(s.reply)||!arr(s.terms,x=>typed(x)&&x.value.length<=256,100)
+      ||!arr(s.disabled,x=>automatic.includes(x),7)||!arr(s.keep,x=>str(x))||!arr(s.book,x=>str(x[0])&&validKey(x[1]))
+      ||!distinct(s.book.map(x=>x[1]))||typeof s.prompt!=='boolean'
+      ||(s.sent!==null&&(!str(s.sent.compare)||!arr(s.sent.entries,x=>typed(x)&&validKey(x.key)&&Number.isInteger(x.count)&&x.count>0&&x.count<=5000)
+      ||!distinct(s.sent.entries.map(x=>x.key))||!bounded(s.sent.entries,x=>x.value.length*x.count))))
+      throw Error('会话数据格式错误。');
+    return {...fresh(),raw:s.raw,reply:s.reply,terms:s.terms.map(({value,type})=>({value,type})),disabled:s.disabled,keep:s.keep,book:new Map(s.book),prompt:s.prompt,
+      sent:s.sent?{compare:s.sent.compare,entries:s.sent.entries.map(({value,type,key,count})=>({value,type,key,count}))}:null};
+  }
+  async function unseal(bytes,password) {
+    const buf=new Uint8Array(bytes);
+    if(buf.length<48||buf.length>8000000||!header.every((x,i)=>x===buf[i])) throw Error('请选择借名保存的 .jm 会话文件。');
+    const key=await derive(password,buf.slice(4,20));
+    try{
+      const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(20,32),additionalData:header},key,buf.slice(32));
+      return validate(JSON.parse(new TextDecoder().decode(clear)));
+    }catch{throw Error('口令有误或文件不完整，原会话未变动。');}
+  }
+  globalThis.JM={names,automatic,fresh,limit,mask,restore,snapshot,singleEdit,seal,unseal};
+})();
+;
+(() => {
+  const shapes = {
+    mask:'<path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10Z"/><path d="M8.5 11.8l2.3 2.3 4.9-5.2"/>',
+    clean:'<path d="M4 16v-11a2 2 0 0 1 2-2h8l5 5v5m-6-9v5h5M7 12h4M7 16h2M4 20h7"/><path d="M17 13q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4Z"/>',
+    back:'<path d="M3 4v6h6M3.5 10A9 9 0 1 1 4 16"/><path d="M12 7v5l3 2"/>',
+    undo:'<path d="M8 4 3 9l5 5M4 9h10a6 6 0 0 1 0 12h-3"/>',
+    file:'<path d="M14 2H6a2 2 0 0 0-2 2v16q0 2 2 2h12q2 0 2-2V8Zm0 1v6h6M8 13h8m-8 4h6M8 9h2"/>',
+    folder:'<path d="M3 19V5q0-2 2-2h5l3 3h6q2 0 2 2v2H7l-4 9q0 2 2 2h13q1 0 2-2l2-9h-2"/>',
+    clipboard:'<path d="M8 5H6q-2 0-2 2v13q0 2 2 2h12q2 0 2-2V7q0-2-2-2h-2"/><rect x="8" y="2" width="8" height="5" rx="1.5"/>',
+    help:'<circle cx="12" cy="12" r="9.4"/><path d="M9.3 9q.4-2.5 2.9-2.5c3.2 0 4 3.2 1.5 4.8Q12 12.4 12 13.6M12 17h.01"/>',
+    upload:'<path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/>',
+    download:'<path d="M12 3v13m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3"/>',
+    trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 14q0 1 1 1h8q1 0 1-1l1-14m-8 4v7m4-7v7"/>',
+    copy:'<rect x="8" y="8" width="13" height="13" rx="2.3"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/>',
+    down:'<path d="m6 9 6 6 6-6"/>',
+    right:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+    list:'<path d="M10 5h11m-11 7h11m-11 7h11M3 5l1.2 1.2L7 3.5M3 12l1.2 1.2L7 10M3 19l1.2 1.2L7 17"/>',
+    plus:'<path d="M5 12h14M12 5v14"/>',
+    close:'<path d="M6 6l12 12M6 18 18 6"/>',
+    check:'<path d="M4.5 12l5.1 5.1L20 6.6"/>',
+    rules:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>',
+    lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/>',
+    expand:'<path d="M9 3H3v6m12-6h6v6m0 6v6h-6M3 15v6h6"/>',
+    pin:'<circle cx="12" cy="12" r="7.7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>',
+    info:'<circle cx="12" cy="12" r="9.4"/><path d="M12 11v5.5m0-9h.01"/>',
+    text:'<path d="M8 3h2q2 0 2 2v14q0 2-2 2H8m8-18h-2q-2 0-2 2v14q0 2 2 2h2M7 7H3v10h4m10-10h4v10h-4"/>',
+    sample:'<path d="M3 3h5q4 0 4 4 0-4 4-4h5v16h-5q-4 0-4 2 0-2-4-2H3Zm9 4v14"/>',
+    eye:'<path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    key:'<circle cx="8" cy="8" r="5"/><path d="M12 12l9 9m-6-6 2-2m1 5 2-2"/>',
+    warning:'<path d="M10.2 4.2q1.8-3 3.6 0l8 14q1.2 2.6-2 2.6H4.2q-3.2 0-2-2.6Zm1.8 5v4m0 3.5h.01"/>',
+    person:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 1 1 16 0"/>',
+    email:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    phone:'<path d="m3 4 4-1q1-.3 2 2l1.2 3q.3 1-1 2l-1 1q1 3 5 5l1-1q1-1.3 2-1l4 1.6q1 .4 1 1.5l-.5 3q0 1-2 1C11 21 3 13 3 5Z"/>',
+    id:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="10.5" r="1.7"/><path d="M5 15q3-4 6 0m3-5h5m-5 4h3"/>',
+    ip:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+    tag:'<path d="M3 3h9l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1"/>',
+    project:'<path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12M3 7l9 5 9-5M8 4l9 5"/>',
+    org:'<path d="M3 21h18M6 21V3h12v18M9 7h1m4 0h1m-6 4h1m4 0h1m-4 10v-5h4v5"/>'
+  };
+  const aliases = [['secret','key'], ['path','folder'], ['custom','tag']];
+  for (const [name,shape] of aliases) shapes[name]=shapes[shape];
+  globalThis.icon=(name,size=18)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">'+shapes[name]+'</svg>';
+  document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon,Number(el.dataset.size)||18));
+})();
+;
+(() => {
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const input=$('input'),out=$('out'),modal=$('modal');
+ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const count=n=>n.toLocaleString('zh-CN');
+ const hint='请原样保留方括号中的代号，不要翻译、拆分或猜测其含义。保留原文中的数字和单位。';
+ const demos={
+   handover:{name:'项目交接',type:'project',term:'晴空计划',text:'请帮我润色这段项目交接说明。\n\n「晴空计划」的项目负责人是林知夏。\n最新方案保存在 ~/晴空/提案.pdf，文件大小为 24 MB。\n请在 6 月 18 日前将反馈发至 lin@example.com。\n如需加急，请联系林知夏，电话 +1 (202) 555-0100。'},
+   log:{name:'排查报错',type:'project',term:'飞书签',text:'帮我根据这段日志分析连接超时的原因。\n\n应用：飞书签 v2.4.1\n请求地址：http://localhost:8080/api\n日志位置：~/demo/server.log\n错误：连接超过 3000 ms，重试 3 次后失败。'},
+   review:{name:'校对译文',term:'Blue Orchard',type:'org',text:'Translate this update into Chinese.\n\nBlue Orchard reduced page load time from 2.4 s to 1.8 s. The new build is 24 MB. Send feedback to editor@example.org by June 18, 2026.'}
+ };
+ function sampleSheet(id) {
+   const demo=demos[id];
+   return {...JM.fresh(),raw:demo.text,sample:id,terms:[{value:demo.term,type:demo.type}]};
+ }
+ let seq=0;
+ const sheet=data=>({data,id:++seq,back:false});
+ const sheets=[sheet(sampleSheet('handover'))];
+ const previousReply=new WeakMap();
+ let current=sheets[0],s=current.data,back=false;
+ let result,masked,shot,invalid=false,showCount=100,toastId,selection='',dragDepth=0;
+ function toast(text,duration=3050){
+   clearTimeout(toastId);$('toast').textContent=text;$('toast').hidden=false;
+   toastId=setTimeout(()=>$('toast').hidden=true,duration);
+ }
+ function closeMenus(){
+   $('sessions').hidden=$('examples').hidden=true;
+   $('sheets').setAttribute('aria-expanded','false');$('samples').setAttribute('aria-expanded','false');
+ }
+ function menu(trigger,id,content,run){
+   const el=$(id),opened=!el.hidden;
+   closeMenus();if(opened)return;
+   el.innerHTML=content;el.hidden=false;$(trigger).setAttribute('aria-expanded','true');
+   el.onclick=e=>{const b=e.target.closest('button');if(b){closeMenus();run(b.dataset.do);}};
+ }
+ const menuItem=(action,ic,name,active=false)=>'<button data-do="'+action+'" aria-current="'+active+'">'+icon(ic,16)+escape(name)+'</button>';
+ document.addEventListener('click',e=>{if(!e.target.closest('.relative'))closeMenus()});
+ document.addEventListener('focusin',e=>{if(!e.target.closest('.relative')) closeMenus()});
+ function pop(title,content,ok,apply,init,wide=false){
+   closeMenus();
+   if(modal.open) modal.close();
+   modal.className=wide?'wide':'';
+   modal.innerHTML='<div class="bar"><h2 id="modalTitle">'+escape(title)+'</h2><button id="cancelTop" class="square end" aria-label="关闭">'+icon('close',20)+'</button></div><div class="content">'+content+'<div role="alert" class="error" id="error"></div></div><div class="actions">'+(apply?'<button id="cancel" class="secondary">取消</button>':'')+'<button id="ok" class="primary">'+escape(ok||'知道了')+'</button></div>';
+   const done=()=>modal.close();
+   $('cancelTop').onclick=done;if($('cancel'))$('cancel').onclick=done;
+   const button=$('ok');
+   button.onclick=async()=>{
+     button.disabled=true;
+     try{if(!apply||await apply()!==false){if(button===$('ok'))done();}}
+     catch(err){if(button===$('ok'))$('error').textContent=err.message||'操作未完成。';}
+     finally{button.disabled=false;}
+   };
+   modal.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.tagName==='INPUT'){e.preventDefault();button.click()}};
+   modal.showModal();if(init)init();
+ }
+ modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren()});
+ modal.onclick=e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}};
+ function activate(item,returnMode=item.back){
+   current=item;s=current.data;back=current.back=returnMode;
+   $('maskTab').setAttribute('aria-pressed',!back);$('restoreTab').setAttribute('aria-pressed',back);
+   $('title').textContent=back?'把代号换回来':'给隐私借个名字';
+   $('subtitle').innerHTML=back?'粘贴 AI 回复，还原原值，<br>核对代号和数字的变化。':'把敏感信息换成代号，<br>拿到 AI 回复后再一键还原。';
+   $('inTitle').textContent=back?'AI 回复':'原始文本';
+   $('outTitle').textContent=back?'还原预览':'脱敏预览';
+   $('resultIcon').innerHTML=icon(back?'undo':'mask',21);
+   $('listTitle').textContent=back?'核对清单':'脱敏清单';
+   input.setAttribute('aria-label',$('inTitle').textContent);
+   input.placeholder=back?'在这里粘贴带有代号的 AI 回复…':'粘贴文本，或拖入纯文本文件…';
+   $('selectNote').textContent=back?'只还原完全匹配的代号':'划选文字可手动脱敏';
+   $('prompt').checked=s.prompt;
+   $('prompt').closest('.attach').hidden=$('listTools').hidden=back;
+   $('auditNote').hidden=$('checkStats').hidden=!back;
+   $('copyLabel').textContent=back?'复制还原文本':'复制脱敏文本';
+   input.value=back?s.reply:s.raw;
+   out.classList.toggle('inbound',back);
+   input.scrollTop=out.scrollTop=0;
+   $('pick').hidden=true;selection='';showCount=100;
+   render();
+ }
+ function addSheet(data=JM.fresh(),returnMode=false){
+   const item=sheet(data);sheets.push(item);activate(item,returnMode);
+ }
+ function switchMode(v){
+   if(back!==v){activate(current,v);if(!input.value)input.focus({preventScroll:true});}
+ }
+ $('maskTab').onclick=()=>switchMode(false);
+ $('restoreTab').onclick=()=>switchMode(true);
+ function paint(text,spans,interactive=false){
+   let cursor=0,html='';
+   for(const span of spans){
+     html+=escape(text.slice(cursor,span.start))+'<mark class="'+span.type+'" data-idx="'+span.idx+'"'+(interactive?' title="定位对应内容"':'')+'>'+escape(text.slice(span.start,span.end))+'</mark>';
+     cursor=span.end;
+   }
+   return html+escape(text.slice(cursor));
+ }
+ function errorNotice(message){
+   $('notice').innerHTML=icon('warning')+'<span>'+escape(message)+'</span>';$('notice').hidden=false;
+ }
+ function render(){
+   const raw=input.value;
+   $('length').textContent=count([...raw].length)+' 字';
+   $('clear').disabled=!raw;
+   $('samples').hidden=back&&!s.sample;
+   $('samples').innerHTML=back?'试用回复':(s.sample?'示例':'加载示例')+icon('down',12);
+   $('samples').title=back?'试用一段含数字变化的 AI 回复':'切换虚构示例';
+   $('notice').hidden=true;$('audit').replaceChildren();$('more').replaceChildren();
+   $('checkStats').textContent=$('auditNote').textContent='';
+   try{
+     invalid=false;
+     try{masked=JM.mask(s)}catch(err){
+       if(!back||!s.sent)throw err;
+       masked=null;
+     }
+     shot=s.sent||JM.snapshot(masked);
+     result=back?JM.restore(raw,shot):masked;
+   }catch(e){
+     invalid=true;result=null;
+     errorNotice(e.message);
+     $('copy').disabled=$('expand').disabled=$('saveText').disabled=true;
+     $('under').replaceChildren();out.replaceChildren();$('counter').textContent='请检查输入';
+     $('badge').textContent='—';$('rows').replaceChildren();return;
+   }
+   if(!masked){
+     errorNotice('当前原文超出处理范围。仍可按上次复制或下载的清单还原。');
+   }else if(back&&s.sent&&JSON.stringify(shot)!==JSON.stringify(JM.snapshot(masked))){
+     errorNotice('原文已修改。目前按上次复制或下载时的清单还原。');
+     $('notice').insertAdjacentHTML('beforeend','<button id="useCurrent">改用当前清单</button>');
+     $('useCurrent').onclick=()=>{s.sent=null;render()};
+   }
+   const n=result.source.length;
+   $('counter').textContent=(back?'已还原 ':'已替换 ')+count(n)+' 处';
+   $('badge').textContent=count(result.all.length);
+   const empty=!raw.trim();
+   $('copy').disabled=$('saveText').disabled=$('expand').disabled=empty;
+   $('under').innerHTML=paint(raw,result.source)+(raw.endsWith('\n')?' ':'');
+   $('under').scrollTop=input.scrollTop;
+   const prefix=!back&&s.prompt?'<span class="instruction">'+escape(hint)+'\n\n</span>':'';
+   const fix=back?JM.singleEdit(s.reply,shot,result):null;
+   const highlights=fix?[...result.highlights,{start:fix.start,end:fix.end,type:'quantity',idx:-1}].sort((a,b)=>a.start-b.start):result.highlights;
+   out.innerHTML=empty?'<span class="placeholder">'+(back?'还原结果将显示在这里':'脱敏后的文本将显示在这里')+'</span>':prefix+paint(result.output,highlights,true);
+   if(back) renderAudit(fix);
+   else if(!empty&&(s.disabled.length||result.all.some(x=>x.keep))){
+     errorNotice('部分内容未启用脱敏，复制前请核对预览中的原值。');
+   }else if(!empty&&!n){
+     errorNotice('没有匹配的内容。你可以划选姓名、项目名等文字，手动设为脱敏词。');
+   }
+   renderRows();
+ }
+ function renderAudit(fix){
+   const {audit,changes,unknown}=result;
+   if(!s.raw.trim()&&!s.sent){
+     errorNotice('当前会话没有原文，请先在「文本脱敏」中粘贴原文，或打开之前保存的会话。');
+     $('auditNote').textContent='暂无可用的原文';
+     $('auditNote').className='';
+     $('copy').disabled=$('saveText').disabled=true;
+     return;
+   }
+   if(!s.reply.trim()){
+     $('checkStats').textContent='等待粘贴回复';
+     $('auditNote').className='';
+     $('auditNote').textContent=s.sample?'点「试用回复」体验核对':'将自动核对数字';
+     return;
+   }
+   const errors=changes.length+unknown.length;
+   const nums=audit.missing.length+audit.added.length;
+   $('checkStats').textContent='原文含 '+count(audit.total)+' 处数字';
+   $('auditNote').textContent=errors+nums?'有变化，请核对下方清单':'未发现代号或数字变化';
+   if(fix&&fix.from.length+fix.to.length<24){
+     $('auditNote').textContent='请核对  '+fix.to+' → '+fix.from;
+   }
+   $('auditNote').className=errors+nums?'warn':'good';
+   const flag=(label,list)=>list.length?'<div class="flags"><strong>'+label+'</strong>'+list.slice(0,60).map(x=>'<span class="flag">'+escape(x.value)+(x.count>1?' × '+x.count:'')+'</span>').join('')+(list.length>60?' 另有 '+(list.length-60)+' 项':'')+'</div>':'';
+   $('audit').innerHTML=flag('未识别的代号',unknown.map(value=>({value})))+flag('回复中少了',audit.missing)+flag('回复中多了',audit.added)+
+     (changes.length?'<div class="flags warn">'+icon('warning',15)+changes.length+' 个代号的出现次数有变化，请核对下表。</div>':'')+
+     (!nums?'<div class="flags good">'+icon('check',16)+'核对范围内的数字和单位未发现增减。</div>':'')+
+     '<div class="flags occ">按出现次数比对，不判断语义和归属。数字换了位置也可能通过，请再读一遍。</div>';
+   if(fix){
+     const node=out.querySelector('.quantity');
+     node.title='查看数字变化';
+     node.onclick=()=>$('audit').scrollIntoView({block:'nearest'});
+     const box=document.createElement('div');box.className='fixline';
+     box.innerHTML='<div>'+icon('warning',17)+'<span>原文 <b>'+escape(fix.to)+'</b></span><span>回复 <b>'+escape(fix.from)+'</b></span></div><button id="fixNum" class="secondary">'+icon('undo',15)+'改用原文数值</button>';
+     $('audit').replaceChildren(box,$('audit').lastElementChild);
+     $('fixNum').onclick=()=>{
+       previousReply.set(s,s.reply);
+       input.value=s.reply=fix.corrected;
+       render();
+     };
+   }else if(previousReply.has(s)){
+     $('audit').insertAdjacentHTML('beforeend','<button id="undoNum">'+icon('undo',15)+'撤销数值修改</button>');
+     $('undoNum').onclick=()=>{
+       input.value=s.reply=previousReply.get(s);previousReply.delete(s);render();
+     };
+   }
+ }
+ const kind=type=>'<span class="kind '+type+'">'+icon(type,16)+JM.names[type]+'</span>';
+ function renderRows(){
+   if(!result)return;
+   const rows=result.all.slice(0,showCount);
+   const fallback=back?'没有可还原的代号。仍可对照原文核对数字。':'粘贴文本后，识别出的内容会列在这里。也可以手动添加词语。';
+   $('rows').innerHTML=rows.length?rows.map((x,i)=>{
+     const diff=back&&s.reply.trim()&&x.count!==x.seen;
+     const label=back?'':'<input aria-label="脱敏第 '+(i+1)+' 项" data-toggle="'+i+'" type="checkbox" '+(x.keep?'':'checked')+'>';
+     const raw='<span class="value" dir="auto" title="'+escape(x.value.slice(0,300))+'">'+escape(x.value.slice(0,300))+'</span>';
+     const placeholderCell='<div class="name"><span class="token">'+escape(x.keep?'保留原文':x.key)+'</span></div>';
+     const [source,target]=back ? [placeholderCell,raw] : [raw,placeholderCell];
+     const occ=back&&s.reply.trim()?x.count+' → '+x.seen+' 处':x.count+' 处';
+     return '<div class="row '+x.type+(x.keep?' dim':'')+(diff?' changed':'')+'"><div class="label">'+label+kind(x.type)+'</div>'+source+'<div class="flow">'+icon('right',17)+'</div>'+target+'<span class="occ'+(diff?' warn':'')+'">'+occ+'</span><button class="locate" data-find="'+i+'" title="定位第 '+(i+1)+' 项" '+(back&&!x.seen?'disabled':'')+'>'+icon('pin',15)+'<span>定位</span></button></div>';
+   }).join(''):'<div class="empty">'+fallback+'</div>';
+   $('more').innerHTML=result.all.length>showCount?'<button>再显示 '+Math.min(100,result.all.length-showCount)+' 项</button>':'';
+ }
+ $('more').onclick=()=>{showCount+=100;renderRows()};
+ $('rows').onchange=e=>{
+   const i=e.target.dataset.toggle;if(i===undefined||back)return;
+   const val=result.all[i].value;
+   s.keep=s.keep.filter(x=>x!==val);if(!e.target.checked)s.keep.push(val);
+   render();document.querySelector('[data-toggle="'+i+'"]')?.focus({preventScroll:true});
+ };
+ function locate(i){
+   const x=result?.all[i];if(!x)return;
+   const val=back?x.key:x.value;
+   let pos=result.source.find(y=>y.idx===Number(i))?.start??input.value.indexOf(val);
+   if(pos<0)return;
+   input.focus({preventScroll:true});input.setSelectionRange(pos,pos+val.length);
+   const m=$('under').querySelector('[data-idx="'+i+'"]');
+   const f=out.querySelector('[data-idx="'+i+'"]');
+   const move=(el,target)=>{if(el)target.scrollTop=el.offsetTop-target.clientHeight*.36};
+   if(m)move(m,input);else input.scrollTop=(pos/input.value.length)*input.scrollHeight;
+   move(f,out);
+   $('pick').hidden=true;
+   $('left').scrollIntoView({block:'nearest'});
+ }
+ $('rows').onclick=e=>{const b=e.target.closest('[data-find]');if(b)locate(b.dataset.find)};
+ out.onclick=e=>{if(e.target.matches('mark')&&getSelection().isCollapsed)locate(e.target.dataset.idx)};
+ input.onscroll=()=>{$('under').scrollTop=input.scrollTop;$('under').scrollLeft=input.scrollLeft};
+ function selectionUpdate(){
+   const selected=input.value.slice(input.selectionStart,input.selectionEnd).trim();
+   selection=selected;
+   $('pick').hidden=back||!selected||selected.length>256||document.activeElement!==input;
+ }
+ input.addEventListener('mouseup',selectionUpdate);
+ input.addEventListener('keyup',selectionUpdate);
+ input.addEventListener('select',selectionUpdate);
+ input.onblur=e=>{if(e.relatedTarget!==$('pick'))$('pick').hidden=true};
+ $('pick').onblur=()=>{$('pick').hidden=true};
+ $('pick').onmousedown=e=>e.preventDefault();
+ $('pick').onclick=()=>termModal(selection);
+ $('add').onclick=()=>termModal('');
+ function termModal(value){
+   const options=['custom','person','project','org','email','phone','path','ip','id','secret'].map(k=>'<option value="'+k+'">'+JM.names[k]+'</option>').join('');
+   const terms=s.terms.map((x,i)=>'<button data-term="'+i+'" title="移除此词"><span>'+escape(x.value)+'</span>'+icon('close',13)+'</button>').join('');
+   pop('添加脱敏词','<p>替换本会话里所有相同的文字，区分大小写。重叠的内容会合并处理。</p><label for="phrase">需要隐藏的文字</label><textarea id="phrase" autocomplete="off" spellcheck="false" maxlength="256" placeholder="例如未公开的项目名"></textarea><label for="category">代号类型</label><select id="category">'+options+'</select>'+(terms?'<h3>已添加</h3><div class="terms">'+terms+'</div>':''),'添加并替换',()=>{
+     const word=$('phrase').value.trim(),type=$('category').value;
+     if(!word)throw Error('请填写要脱敏的文字。');
+     if(s.terms.length>=100&&!s.terms.some(x=>x.value===word))throw Error('本会话最多可添加 100 个词语。');
+     s.terms=s.terms.filter(x=>x.value!==word).concat({value:word,type});
+     s.keep=s.keep.filter(x=>!x.includes(word)&&!word.includes(x));render();
+     toast(s.raw.includes(word)?'已更新脱敏清单':'已添加，原文出现此词时会替换');
+   },()=>{
+     $('phrase').value=value;$('phrase').focus();$('phrase').select();
+     $('phrase').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('ok').click()}};
+     modal.querySelectorAll('[data-term]').forEach(b=>b.onclick=()=>{s.terms.splice(+b.dataset.term,1);render();termModal($('phrase').value)});
+   });
+ }
+ $('rules').onclick=()=>{
+   const hints=['有上下文的中英文姓名','常见电子邮件地址','手机、座机及部分国际号码','Windows 路径、用户主目录','IP 和部分内网地址','密钥、密码、Cookie 等','身份证号和带标注的编号'];
+   pop('识别规则','<p>规则仅对当前会话生效。取消勾选的类型会保留原值，手动添加的词仍会替换。</p>'+JM.automatic.map((type,i)=>'<label class="rule">'+kind(type)+'<span>'+hints[i]+'</span><input type="checkbox" class="switch" data-rule="'+type+'" '+(s.disabled.includes(type)?'':'checked')+'></label>').join('')+'<small>按格式和上下文识别，可能漏掉无标注的姓名、地址或项目名。请划选原文补充。</small>','应用规则',()=>{
+     s.disabled=[...modal.querySelectorAll('[data-rule]:not(:checked)')].map(el=>el.dataset.rule);render();
+   });
+ };
+
+ // Handle paste in the app only. The first paste replaces the demo, never appends to it.
+ function newInput(text,whole=true){
+   const value=text.replace(/\r\n?/g,'\n');
+   if(value.length>JM.limit){toast('文本超过 12 万字符，请分段处理。');return;}
+   if(!back&&s.sample&&whole){
+     addSheet({...JM.fresh(),raw:value});
+   }else{
+     input.value=value;edit();
+   }
+   input.focus({preventScroll:true});
+   input.setSelectionRange(value.length,value.length);
+   input.scrollTop=0;out.scrollTop=0;
+ }
+ function edit(){
+   $('pick').hidden=true;
+   previousReply.delete(s);
+   if(back) s.reply=input.value;
+   else {
+     if(s.sample&&input.value!==s.raw){
+       const old=demos[s.sample];
+       if(!input.value.includes(old.term))s.terms=s.terms.filter(x=>x.value!==old.term);
+       s.sample='';
+     }
+     s.raw=input.value;
+     s.keep=s.keep.filter(w=>s.raw.includes(w));
+   }
+   showCount=100;render();
+ }
+ input.oninput=edit;
+ function pasteValue(text){
+   if(!text){toast('剪贴板里没有可用的纯文本。');return;}
+   if((!back&&s.sample)||!input.value||document.activeElement!==input||(input.selectionStart===0&&input.selectionEnd===input.value.length)){
+     newInput(text);
+   }else{
+     const from=input.selectionStart,to=input.selectionEnd;
+     if(input.value.length+text.length-(to-from)>JM.limit){toast('粘贴后超过 12 万字符，请分段处理。');return;}
+     input.setRangeText(text,from,to,'end');edit();
+   }
+ }
+ document.addEventListener('paste',e=>{
+   if(modal.open||!e.clipboardData)return;
+   const v=e.clipboardData.getData('text/plain');
+   if(e.target===input&&(back||!s.sample)&&v&&input.value.length+v.length-(input.selectionEnd-input.selectionStart)<=JM.limit)return;
+   e.preventDefault();
+   if(e.target!==input&&input.value&&(back||!s.sample))replaceText(v);else pasteValue(v);
+ });
+ async function pasteButton(){
+   try{
+     const original=current,wasBack=back;
+     const value=await navigator.clipboard.readText();
+     if(original!==current||wasBack!==back)return;
+     replaceText(value);
+   }catch{input.focus();input.select();toast('浏览器未允许读取剪贴板，请直接按 Ctrl + V。')}
+ }
+ $('paste').onclick=pasteButton;
+ function replaceText(value){
+   if(!value){toast('没有读取到文本。');return;}
+   if(!input.value||(!back&&s.sample)){newInput(value);return;}
+   pop('替换当前输入？','<p>替换'+(back?'这段回复':'原文')+'后，将重新生成右侧预览。'+(back?'原文保持不变。':'需要同时保留两段原文时，可在「会话」中新建。')+'</p>','替换',()=>newInput(value));
+ }
+ $('clear').onclick=()=>{
+   const clear=()=>{
+     if(!back&&s.sample){addSheet();input.focus();return;}
+     newInput('');
+   };
+   if(!back&&s.sample)clear();
+   else pop('清空'+(back?'回复':'原文')+'？','<p>'+(back?'保留原文和对应清单。':'自定义词和上次复制的对应清单会保留。要移除整份内容，请在「会话」中关闭本会话。')+'</p>','清空',clear);
+ };
+ $('samples').onclick=()=>{
+   if(back){
+     const id=s.sample;
+     const get=t=>masked.entries.find(x=>x.type===t)?.key;
+     const sample=id==='handover'&&['project','person','email','path','phone'].every(get)?
+       '各位好，\n\n「'+get('project')+'」由'+get('person')+'负责。\n新版方案（42 MB）已存放在 '+get('path')+'。\n请在 6 月 18 日前将意见发至 '+get('email')+'。\n如有紧急需求，请直接联系'+get('person')+'，电话 '+get('phone')+'。':
+       id==='review'&&get('org')&&get('email')?get('org')+' 将页面加载时间从 2.4 秒缩短至 1.8 秒。新版大小为 42 MB。请在 2026 年 6 月 18 日前将反馈发至 '+get('email')+'。':
+       id==='log'&&get('project')&&get('ip')&&get('path')?'建议先检查 '+get('project')+' v2.4.1 能否访问 '+get('ip')+'。\n\n再查看 '+get('path')+'，核对 3 次重试是否均超过 3500 ms。':masked.output.replace('3000','3500').replace('24 MB','42 MB');
+     replaceText(sample);return;
+   }
+   menu('samples','examples',Object.keys(demos).map(id=>menuItem(id,'sample',demos[id].name,id===s.sample)).join(''),id=>addSheet(sampleSheet(id)));
+ };
+ $('prompt').onchange=()=>{s.prompt=$('prompt').checked;render()};
+ $('promptAbout').onclick=()=>pop('附上 AI 提示词','<p>打开开关后，下方文字会出现在预览开头，与脱敏文本一起复制或下载。</p><p>'+hint+'</p>');
+ function payload(){return (!back&&s.prompt?hint+'\n\n':'')+result.output}
+ function remember(){
+   if(!back)s.sent=JM.snapshot(masked);
+ }
+ function download(blob,name){
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=url;a.download=name;
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }
+ async function copyText(text){
+   const context=current,wasBack=back,snap=!back?JM.snapshot(masked):null;
+   try{
+     if(!navigator.clipboard?.writeText) throw Error();
+     await navigator.clipboard.writeText(text);
+   }catch{
+     const temp=document.createElement('textarea');temp.readOnly=true;temp.value=text;
+     temp.style.cssText='position:fixed;inset:0 auto auto 0;opacity:0';
+     (modal.open?modal:document.body).appendChild(temp);
+     temp.focus();temp.select();let copied=false;
+     try{copied=document.execCommand('copy')}catch{}
+     temp.remove();
+     if(!copied){
+       if(snap)context.data.sent=snap;
+       pop('请选择文字复制','<p>浏览器限制了自动复制。请在下面按 Ctrl + C。</p><textarea id="manual" readonly></textarea>','完成',null,()=>{$('manual').value=text;$('manual').select()});return;
+     }
+   }
+   if(snap)context.data.sent=snap;
+   toast(wasBack?'已复制还原文本，包含原值，请只在可信位置使用。':'已复制脱敏文本。拿到回复后，切换到「回复还原」。',3750);
+ }
+ function transfer(save=false){
+   if(invalid||!result||!input.value.trim()||$('copy').disabled)return;
+   const text=payload();
+   const run=()=>{
+     if(save){
+       remember();download(new Blob([text],{type:'text/plain;charset=utf-8'}),back?'借名-还原.txt':'借名-脱敏.txt');
+     }else copyText(text);
+   };
+   if(back&&save)pop('下载含原值的文本？','<p>文件将以明文保存，可能包含姓名、联系方式或凭据。请保留在可信位置。</p>','下载',run);
+   else if(!back&&(!result.entries.length||s.disabled.length||result.all.some(x=>x.keep))){
+     pop('仍有原文会被保留','<p>'+(result.entries.length?'部分项目或识别规则已关闭。':'当前内容没有替换任何文字。')+'请确认你已核对预览。</p>',save?'继续下载':'继续复制',run);
+   }else if(back&&result.source.some(x=>x.type==='secret')){
+     pop('还原结果中包含凭据','<p>请确认目标位置可信，避免把还原结果粘回 AI 或直接执行其中的命令。</p>','仍要复制',run);
+   }else run();
+ }
+ $('copy').onclick=()=>transfer();
+ $('saveText').onclick=()=>transfer(true);
+ $('expand').onclick=()=>pop($('outTitle').textContent,'<div class="bigpaper" tabindex="0">'+escape(payload())+'</div>','完成',null,null,true);
+ $('openText').onclick=()=>$('txtFile').click();
+ async function loadFile(file){
+   if(!file)return;
+   if(file.name.toLowerCase().endsWith('.jm')){
+     if(file.size>8000000){toast('会话文件过大。');return;}
+     openArchive(file);return;
+   }
+   if(file.size>JM.limit*4+3){toast('文件过大，请分段处理。');return;}
+   try{
+     const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+     if(text.includes('\0')||/[\u0001-\u0008\u000e-\u001a]/.test(text))throw Error();
+     replaceText(text);
+   }catch{toast('无法读取，请使用 UTF-8 编码的纯文本文件。')}
+ }
+ for(const id of ['txtFile','jmFile'])$(id).onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+ document.addEventListener('dragenter',e=>{
+   if(!modal.open&&e.dataTransfer?.types.includes('Files')){dragDepth++;$('drop').hidden=false;}
+ });
+ document.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;$('drop').hidden=true}});
+ document.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()});
+ document.addEventListener('drop',e=>{
+   dragDepth=0;$('drop').hidden=true;
+   if(!e.dataTransfer?.types.includes('Files'))return;
+   e.preventDefault();if(modal.open)return;
+   if(e.dataTransfer.files.length!==1)toast('一次请拖入一个纯文本或会话文件。');
+   else loadFile(e.dataTransfer.files[0]);
+ });
+ const passField='<label for="pass">会话口令</label><input id="pass" type="password" autocomplete="new-password" maxlength="256" placeholder="至少 10 个字符">';
+ function saveArchive(){
+   if(invalid||!masked){toast('请先解决输入长度或匹配数量问题。');return;}
+   pop('保存加密会话','<p>仅保存当前会话的原文、代号、规则和回复。请用独立的长口令，忘记后无法找回。</p>'+passField+'<label for="again">再次输入口令</label><input id="again" type="password" autocomplete="new-password" maxlength="256"><small>生成 .jm 文件，仅供自己继续使用。请勿连同口令一起分享。</small>','加密并下载',async()=>{
+     if($('pass').value!==$('again').value)throw Error('两次输入的口令不一致。');
+     const target=$('ok');
+     const blob=await JM.seal(s,$('pass').value);
+     if(target===$('ok')&&modal.open)download(blob,'借名-会话'+current.id+'.jm');
+   },()=>$('pass').focus());
+ }
+ function openArchive(file){
+   pop('打开加密会话','<p>解锁后将添加到当前页面，不会覆盖已有会话。仅打开自己创建的文件。</p>'+passField,'打开会话',async()=>{
+     const pass=$('pass').value,target=$('ok');
+     if(!pass)throw Error('请输入口令。');
+     const data=await JM.unseal(await file.arrayBuffer(),pass);
+     if(modal.open&&target===$('ok')){addSheet(data,!!data.reply);toast('会话已打开。');}
+   },()=>$('pass').focus());
+ }
+ $('sheets').onclick=()=>{
+   const list=sheets.map(x=>menuItem(String(x.id),'file',x.data.sample?'示例 · '+demos[x.data.sample].name+' #'+x.id:'会话 '+x.id+' · '+count([...x.data.raw].length)+' 字',x===current)).join('');
+   menu('sheets','sessions',menuItem('new','plus','新建会话')+menuItem('save','lock','保存加密会话')+menuItem('load','folder','打开加密会话')+'<hr><small>仅在此页面内保留</small>'+list+'<hr>'+menuItem('close','close','关闭当前会话'),action=>{
+     if(action==='new'){addSheet();input.focus();}
+     else if(action==='load')$('jmFile').click();
+     else if(action==='save')saveArchive();
+     else if(action==='close')pop('关闭当前会话？','<p>本页将移除当前会话的原文、回复和对应清单。已经下载的文件不受影响。需要稍后还原时，请先保存加密会话。</p>','关闭会话',()=>{
+       sheets.splice(sheets.indexOf(current),1);if(!sheets.length)addSheet();else activate(sheets.at(-1));
+     });
+     else activate(sheets.find(x=>x.id===Number(action)));
+   });
+ };
+ $('help').onclick=()=>pop('借名使用指南',
+   '<h3>先试一次往返</h3><p>首页是虚构示例。点「回复还原」再点「试用回复」，看看 24 MB 变成了多少。这个过程无需连接 AI。</p>'+
+   '<h3>给 AI 的内容</h3><p>在示例上直接按 Ctrl + V 或拖入一个 UTF-8 文本文件。划选遗漏的姓名或项目名即可添加相同的词。核对右侧预览，再按 Ctrl + Enter 复制。借名不会替你发送。</p>'+
+   '<h3>拿到回复后</h3><p>在同一会话切到「回复还原」，粘贴带代号的回复。只会还原完全一致的代号。清单提示出现次数和数字的增减，不判断语义。不要直接执行还原后的命令。</p>'+
+   '<h3>别丢了对应关系</h3><p>每份文本请新建一个会话。优先使用上次复制或下载脱敏文本时的清单。刷新或关闭页面会丢失会话，如需保留，请在「会话」中保存加密文件。</p>'+
+   '<h3>隐私边界</h3><p>借名不会联网或主动写入浏览器存储。系统剪贴板历史、浏览器扩展和下载目录仍可能保留内容。规则可能漏掉未标注人名、内部名称、地址或特殊格式。外发前请逐字检查。</p>'+
+   '<p>每侧最多 12 万字符，每份原文最多 5,000 处匹配。Windows 可用 Ctrl + Shift + Enter 切换模式。</p>');
+ document.addEventListener('keydown',e=>{
+   if(modal.open||e.isComposing)return;
+   if(e.key==='Escape'){closeMenus();$('pick').hidden=true;}
+   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){
+     e.preventDefault();if(e.shiftKey)switchMode(!back);else transfer();
+   }
+ });
+ activate(current);
+})();</script>
+</body>
+</html>
