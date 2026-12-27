@@ -1,0 +1,11 @@
+*.jm
+/release/
+/docs/publishing.md
+node_modules/
+test-results/
+playwright-report/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

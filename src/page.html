@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>借名 Jieming · 文本脱敏与回复还原</title>
+<link rel="icon" href="data:image/svg+xml,__FAV__">
+<style>__CSS__</style>
+</head>
+<body>
+<header>
+ <div class="frame topline">
+  <div class="brand">__MARK__<strong>借名</strong><span>Jieming</span></div>
+  <nav aria-label="工作模式">
+   <button id="maskTab" aria-pressed="true"><i data-icon="mask" data-size="19"></i>文本脱敏</button>
+   <button id="restoreTab" aria-pressed="false"><i data-icon="back" data-size="19"></i>回复还原</button>
+  </nav>
+  <div class="tools">
+   <span class="offline"><b></b>本地运行</span>
+   <div class="relative"><button id="sheets" aria-haspopup="true" aria-expanded="false"><i data-icon="folder"></i><span>会话</span><i data-icon="down" data-size="14"></i></button>
+     <div class="menu" id="sessions" hidden></div>
+   </div>
+   <button class="square" title="如何使用借名" id="help" aria-label="使用指南"><i data-icon="help" data-size="21"></i></button>
+  </div>
+ </div>
+</header>
+<main class="frame">
+ <section class="hero">
+  <div class="intro">
+   <h1><span id="title">给隐私借个名字</span><svg aria-hidden="true" width="34" height="34" fill="none" viewBox="0 0 36 36"><path d="M6 13 9 3M15 17l11-9m-7 18 10-1" stroke="#4876f7" stroke-linecap="round" stroke-width="3.8"/></svg></h1>
+   <p id="subtitle">把敏感信息换成代号，拿到 AI 回复后再一键还原。</p>
+  </div>
+  <div class="art">__ART__</div>
+ </section>
+ <div id="notice" hidden></div>
+ <div class="pair">
+  <section class="editor panel" id="left" aria-label="文本输入">
+   <div class="bar">
+    <h2><i data-icon="file" data-size="20"></i><span id="inTitle">原始文本</span></h2>
+    <div class="relative">
+     <button id="samples" aria-haspopup="true" aria-expanded="false" class="sample">示例<i data-icon="down" data-size="12"></i></button>
+     <div class="menu" id="examples" hidden></div>
+    </div>
+    <div class="end">
+     <button id="openText" title="导入纯文本文件"><i data-icon="upload" data-size="16"></i>导入</button><span class="divider"></span>
+     <button id="clear" title="清空当前输入"><i data-icon="trash" data-size="16"></i>清空</button>
+    </div>
+   </div>
+   <div class="area">
+    <div class="paper" id="under" aria-hidden="true"></div>
+    <textarea id="input" class="paper" aria-label="原始文本" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="粘贴文本，或拖入纯文本文件…"></textarea>
+    <button id="pick" class="floating" hidden><i data-icon="plus" data-size="16"></i>设为脱敏词</button>
+   </div>
+   <div class="base">
+    <button id="paste" class="secondary"><i data-icon="clipboard" data-size="16"></i>粘贴<span class="kbd">Ctrl V</span></button>
+    <span id="selectNote">划选文字可手动脱敏</span>
+    <span id="length" class="end"></span>
+   </div>
+  </section>
+  <div class="arrow" aria-hidden="true"><i data-icon="right" data-size="20"></i></div>
+  <section class="editor panel" id="right" aria-label="处理结果">
+   <div class="bar">
+    <h2><span class="blue" id="resultIcon"><i data-icon="mask" data-size="21"></i></span><span id="outTitle">脱敏预览</span></h2>
+    <span id="counter"></span>
+    <div class="end">
+     <button id="saveText" title="下载结果为 TXT" aria-label="下载结果"><i data-icon="download"></i></button>
+     <span class="divider"></span>
+     <button id="expand" aria-label="放大预览" title="放大预览"><i data-icon="expand"></i></button>
+    </div>
+   </div>
+   <div class="area"><div class="paper" id="out" tabindex="0" role="region" aria-label="预览内容"></div></div>
+   <div class="base">
+    <div class="attach"><label><input type="checkbox" id="prompt" class="switch">附上 AI 提示词</label><button class="square" id="promptAbout" aria-label="查看提示词"><i data-icon="info" data-size="15"></i></button></div>
+    <span id="auditNote" hidden></span>
+    <button id="copy" class="primary end" title="Ctrl + Enter"><i data-icon="copy"></i><span id="copyLabel">复制脱敏文本</span></button>
+   </div>
+  </section>
+ </div>
+ <section class="panel list">
+   <div class="bar">
+    <h2><i data-icon="list" data-size="20"></i><span id="listTitle">脱敏清单</span><span id="badge"></span></h2>
+    <div class="end" id="listTools">
+     <button id="rules"><i data-icon="rules" data-size="17"></i>识别规则</button>
+     <button id="add" class="secondary"><i data-icon="plus" data-size="17"></i>添加词语</button>
+    </div>
+    <div id="checkStats" class="end" hidden></div>
+   </div>
+   <div id="audit"></div>
+   <div id="rows"></div>
+   <div id="more"></div>
+ </section>
+ <footer><i data-icon="lock" data-size="15"></i><span>只在本机处理，默认不保存。识别可能有遗漏，复制前请检查预览。</span></footer>
+</main>
+<input id="txtFile" type="file" accept=".txt,.md,.log,.json,.csv,.yaml,.yml,.tsv,.srt,.vtt,.xml,.js,.py,.env,text/plain" hidden>
+<input id="jmFile" type="file" accept=".jm" hidden>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="drop" hidden>松开以导入文件</div>
+<script>__JS__</script>
+</body>
+</html>
