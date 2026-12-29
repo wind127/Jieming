@@ -145,7 +145,9 @@ footer{padding:24px 0 34px;justify-content:center;gap:7px;color:#6b7b94;font-siz
 hr{border:0;border-top:1px solid var(--line);margin:6px}
 dialog{width:min(444px,92vw);color:var(--ink);padding:0;border:none;box-shadow:0 20px 90px #0f224137;border-radius:18px;overflow:auto;max-height:88dvh}
 dialog::backdrop{background:#14244556;backdrop-filter:blur(3px)}
-dialog .bar{position:sticky;top:0;background:white;z-index:2}
+dialog .bar{position:sticky;top:0;background:white;z-index:2;height:auto;min-height:58px;padding-block:10px}
+#modalTitle{display:block;white-space:normal}
+#modalTitle span{display:block;font-size:14px;color:#42546e}
 dialog.wide{width:min(870px,92vw)}
 .content{padding:22px 24px;font-size:14px;line-height:1.85;color:#42546e;overflow-wrap:anywhere}
 .content h3{margin:18px 0 4px;color:#1a3154;font-size:15px}
@@ -158,8 +160,10 @@ dialog.wide{width:min(870px,92vw)}
 .content small{color:#667690;font-size:13px;display:block;margin:7px 0}
 .content .error{color:#ae3629;margin-top:12px}
 .content .error:empty{display:none}
-.actions{gap:12px;justify-content:flex-end;padding:0 24px 22px}
-.actions button{font-size:14px;height:38px}
+.actions{gap:12px;justify-content:flex-end;flex-wrap:wrap;padding:0 24px 22px}
+.actions button{font-size:14px;min-height:40px;height:auto;white-space:normal;flex-wrap:wrap;gap:2px 6px;padding-block:6px}
+.content label:not(.rule){flex-wrap:wrap;column-gap:6px}
+@media(max-width:440px){.actions button{width:100%}}
 .rule{justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
 .rule .kind{min-width:65px}
 .rule span:nth-child(2){flex:1;font-size:13px;color:#667790}

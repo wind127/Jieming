@@ -133,15 +133,15 @@
   const enc=new TextEncoder();
   const header=enc.encode('JM01');
   async function derive(password,salt) {
-    if(!globalThis.crypto?.subtle) throw Error('当前环境不支持 Web Crypto，请用新版浏览器在本机打开。');
+    if(!globalThis.crypto?.subtle) throw Error('当前环境不支持 Web Crypto，请用新版浏览器在本机打开。 Open the file locally in a modern browser with Web Crypto.');
     const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
     return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
   }
   async function seal(s,password) {
-    if(password.length<10 || !password.trim()) throw Error('请使用至少 10 个字符的口令。');
+    if(password.length<10 || !password.trim()) throw Error('请使用至少 10 个字符的口令。 Use at least 10 characters.');
     const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
     const plain=enc.encode(JSON.stringify({...s,sample:'',book:[...s.book]}));
-    if(plain.length>7_999_952) throw Error('会话过大，请分段保存。');
+    if(plain.length>7_999_952) throw Error('会话过大，请分段保存。 Session too large. Save in smaller parts.');
     const key=await derive(password,salt);
     const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:header},key,plain);
     return new Blob([header,salt,iv,sealed],{type:'application/octet-stream'});
@@ -164,12 +164,12 @@
   }
   async function unseal(bytes,password) {
     const buf=new Uint8Array(bytes);
-    if(buf.length<48||buf.length>8000000||!header.every((x,i)=>x===buf[i])) throw Error('请选择借名保存的 .jm 会话文件。');
+    if(buf.length<48||buf.length>8000000||!header.every((x,i)=>x===buf[i])) throw Error('请选择借名保存的 .jm 会话文件。 Choose a .jm file saved by Jieming.');
     const key=await derive(password,buf.slice(4,20));
     try{
       const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(20,32),additionalData:header},key,buf.slice(32));
       return validate(JSON.parse(new TextDecoder().decode(clear)));
-    }catch{throw Error('口令有误或文件不完整，原会话未变动。');}
+    }catch{throw Error('口令有误或文件不完整，原会话未变动。 Incorrect passphrase or damaged file. Your session is unchanged.');}
   }
   globalThis.JM={names,automatic,fresh,limit,mask,restore,snapshot,singleEdit,seal,unseal};
 })();

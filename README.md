@@ -22,6 +22,13 @@ Follow the Quick start at https://github.com/wind127/Jieming to open https://win
 
 ![The restored reply brings back the original names and highlights a change from 24 MB to 42 MB.](./docs/reply.png)
 
+**Check the preview before every copy or download.** A missed match can leave private details visible without triggering a warning. The [standalone file in this source tree](./Jieming.html) and the Pages build ask for confirmation in Chinese and English in these cases.
+
+- You copy or download the masking preview when nothing was masked, a detection rule is off or you chose to keep a match unchanged.
+- You copy a reply where Jieming replaced a credential placeholder with its original value, or you download any restored reply as plain text.
+
+Choose **取消 / Cancel** to go back. Session save, open and close dialogs are bilingual too. The rest of the interface is mainly Chinese. The v1.0.0 release predates these prompts.
+
 ## Use your own text
 
 1. Under **文本脱敏** (Mask text), paste over the sample or drop one UTF-8 text file onto the page. Start a separate **会话 → 新建会话** (New session) for each source.

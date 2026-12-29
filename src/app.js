@@ -37,11 +37,15 @@
  const menuItem=(action,ic,name,active=false)=>'<button data-do="'+action+'" aria-current="'+active+'">'+icon(ic,16)+escape(name)+'</button>';
  document.addEventListener('click',e=>{if(!e.target.closest('.relative'))closeMenus()});
  document.addEventListener('focusin',e=>{if(!e.target.closest('.relative')) closeMenus()});
+ // Safety dialogs show both languages, including the action that commits the change.
+ const label=value=>Array.isArray(value)?escape(value[0])+' <span lang="en">'+escape(value[1])+'</span>':escape(value);
+ const warning=(zh,en)=>'<p>'+escape(zh)+'</p><p lang="en">'+escape(en)+'</p>';
  function pop(title,content,ok,apply,init,wide=false){
    closeMenus();
    if(modal.open) modal.close();
    modal.className=wide?'wide':'';
-   modal.innerHTML='<div class="bar"><h2 id="modalTitle">'+escape(title)+'</h2><button id="cancelTop" class="square end" aria-label="关闭">'+icon('close',20)+'</button></div><div class="content">'+content+'<div role="alert" class="error" id="error"></div></div><div class="actions">'+(apply?'<button id="cancel" class="secondary">取消</button>':'')+'<button id="ok" class="primary">'+escape(ok||'知道了')+'</button></div>';
+   const cancel=Array.isArray(title)?['取消','Cancel']:'取消';
+   modal.innerHTML='<div class="bar"><h2 id="modalTitle">'+label(title)+'</h2><button id="cancelTop" class="square end" aria-label="关闭 / Close">'+icon('close',20)+'</button></div><div class="content">'+content+'<div role="alert" class="error" id="error"></div></div><div class="actions">'+(apply?'<button id="cancel" class="secondary">'+label(cancel)+'</button>':'')+'<button id="ok" class="primary">'+label(ok||'知道了')+'</button></div>';
    const done=()=>modal.close();
    $('cancelTop').onclick=done;if($('cancel'))$('cancel').onclick=done;
    const button=$('ok');
@@ -95,7 +99,7 @@
    return html+escape(text.slice(cursor));
  }
  function errorNotice(message){
-   $('notice').innerHTML=icon('warning')+'<span>'+escape(message)+'</span>';$('notice').hidden=false;
+   $('notice').innerHTML=icon('warning')+'<span>'+label(message)+'</span>';$('notice').hidden=false;
  }
  function render(){
    const raw=input.value;
@@ -122,10 +126,10 @@
      $('badge').textContent='—';$('rows').replaceChildren();return;
    }
    if(!masked){
-     errorNotice('当前原文超出处理范围。仍可按上次复制或下载的清单还原。');
+     errorNotice(['当前原文超出处理范围。仍可按上次复制或下载的清单还原。','The source exceeds the limit. Restoration uses the mapping from your last copy or download.']);
    }else if(back&&s.sent&&JSON.stringify(shot)!==JSON.stringify(JM.snapshot(masked))){
-     errorNotice('原文已修改。目前按上次复制或下载时的清单还原。');
-     $('notice').insertAdjacentHTML('beforeend','<button id="useCurrent">改用当前清单</button>');
+     errorNotice(['原文已修改。目前按上次复制或下载时的清单还原。','The source changed. Restoration uses the mapping from your last copy or download.']);
+     $('notice').insertAdjacentHTML('beforeend','<button id="useCurrent">改用当前清单 <span lang="en">Use current mapping</span></button>');
      $('useCurrent').onclick=()=>{s.sent=null;render()};
    }
    const n=result.source.length;
@@ -141,16 +145,16 @@
    out.innerHTML=empty?'<span class="placeholder">'+(back?'还原结果将显示在这里':'脱敏后的文本将显示在这里')+'</span>':prefix+paint(result.output,highlights,true);
    if(back) renderAudit(fix);
    else if(!empty&&(s.disabled.length||result.all.some(x=>x.keep))){
-     errorNotice('部分内容未启用脱敏，复制前请核对预览中的原值。');
+     errorNotice(['部分内容未启用脱敏，复制前请核对预览中的原值。','Some details are unmasked. Check the preview before copying.']);
    }else if(!empty&&!n){
-     errorNotice('没有匹配的内容。你可以划选姓名、项目名等文字，手动设为脱敏词。');
+     errorNotice(['没有匹配的内容。你可以划选姓名、项目名等文字，手动设为脱敏词。','No matches. Select names or other private details and mask them manually.']);
    }
    renderRows();
  }
  function renderAudit(fix){
    const {audit,changes,unknown}=result;
    if(!s.raw.trim()&&!s.sent){
-     errorNotice('当前会话没有原文，请先在「文本脱敏」中粘贴原文，或打开之前保存的会话。');
+     errorNotice(['当前会话没有原文，请先在「文本脱敏」中粘贴原文，或打开之前保存的会话。','Paste the source under 文本脱敏 or open a saved session first.']);
      $('auditNote').textContent='暂无可用的原文';
      $('auditNote').className='';
      $('copy').disabled=$('saveText').disabled=true;
@@ -328,7 +332,8 @@
  function replaceText(value){
    if(!value){toast('没有读取到文本。');return;}
    if(!input.value||(!back&&s.sample)){newInput(value);return;}
-   pop('替换当前输入？','<p>替换'+(back?'这段回复':'原文')+'后，将重新生成右侧预览。'+(back?'原文保持不变。':'需要同时保留两段原文时，可在「会话」中新建。')+'</p>','替换',()=>newInput(value));
+   pop(['替换当前输入？','Replace current text?'],warning('替换'+(back?'这段回复':'原文')+'后，将重新生成右侧预览。'+(back?'原文保持不变。':'需要同时保留两段原文时，可在「会话」中新建。'),
+     back?'Replace the reply and refresh the preview? The source stays unchanged.':'Replace the source and refresh the preview? Start a new session under 会话 to keep both texts.'),['替换','Replace'],()=>newInput(value));
  }
  $('clear').onclick=()=>{
    const clear=()=>{
@@ -336,7 +341,9 @@
      newInput('');
    };
    if(!back&&s.sample)clear();
-   else pop('清空'+(back?'回复':'原文')+'？','<p>'+(back?'保留原文和对应清单。':'自定义词和上次复制的对应清单会保留。要移除整份内容，请在「会话」中关闭本会话。')+'</p>','清空',clear);
+   else pop(back?['清空回复？','Clear reply?']:['清空原文？','Clear source?'],back?
+     warning('保留原文和对应清单。','The source and mapping will remain.'):
+     warning('自定义词和上次复制的对应清单会保留。要移除整份内容，请在「会话」中关闭本会话。','Custom terms and the last exported mapping will remain. Close this session under 会话 to remove them.'),['清空','Clear'],clear);
  };
  $('samples').onclick=()=>{
    if(back){
@@ -376,11 +383,11 @@
      temp.remove();
      if(!copied){
        if(snap)context.data.sent=snap;
-       pop('请选择文字复制','<p>浏览器限制了自动复制。请在下面按 Ctrl + C。</p><textarea id="manual" readonly></textarea>','完成',null,()=>{$('manual').value=text;$('manual').select()});return;
+       pop(['请选择文字复制','Copy manually'],warning('浏览器限制了自动复制。请在下面按 Ctrl + C。','Automatic copying is blocked. Press Ctrl + C below.')+'<textarea id="manual" readonly></textarea>',['完成','Done'],null,()=>{$('manual').value=text;$('manual').select()});return;
      }
    }
    if(snap)context.data.sent=snap;
-   toast(wasBack?'已复制还原文本，包含原值，请只在可信位置使用。':'已复制脱敏文本。拿到回复后，切换到「回复还原」。',3750);
+   toast(wasBack?'已复制还原文本，包含原值，请只在可信位置使用。 Restored values copied. Paste only in a trusted location.':'已复制预览。拿到回复后，切换到「回复还原」。 Preview copied. Use 回复还原 for the reply.',5000);
  }
  function transfer(save=false){
    if(invalid||!result||!input.value.trim()||$('copy').disabled)return;
@@ -390,11 +397,16 @@
        remember();download(new Blob([text],{type:'text/plain;charset=utf-8'}),back?'借名-还原.txt':'借名-脱敏.txt');
      }else copyText(text);
    };
-   if(back&&save)pop('下载含原值的文本？','<p>文件将以明文保存，可能包含姓名、联系方式或凭据。请保留在可信位置。</p>','下载',run);
+   if(back&&save)pop(['下载含原值的文本？','Download restored text?'],
+     warning('文件将以明文保存，可能包含姓名、联系方式或凭据。请保留在可信位置。','This plain text file may include names, contact details or credentials. Save it only in a trusted location.'),['下载','Download TXT'],run);
    else if(!back&&(!result.entries.length||s.disabled.length||result.all.some(x=>x.keep))){
-     pop('仍有原文会被保留','<p>'+(result.entries.length?'部分项目或识别规则已关闭。':'当前内容没有替换任何文字。')+'请确认你已核对预览。</p>',save?'继续下载':'继续复制',run);
+     pop(['仍有原文会被保留','Unmasked text remains'],
+       warning((result.entries.length?'部分项目或识别规则已关闭。':'当前内容没有替换任何文字。')+'请确认你已核对预览。',
+         (result.entries.length?'Some items or detection rules are off.':'Nothing was masked.')+' Check the preview for private details before continuing.'),
+       save?['继续下载','Download anyway']:['继续复制','Copy anyway'],run);
    }else if(back&&result.source.some(x=>x.type==='secret')){
-     pop('还原结果中包含凭据','<p>请确认目标位置可信，避免把还原结果粘回 AI 或直接执行其中的命令。</p>','仍要复制',run);
+     pop(['还原结果中包含凭据','Restored credentials'],
+       warning('请确认目标位置可信，避免把还原结果粘回 AI 或直接执行其中的命令。','Copy only to a trusted location. Do not paste credentials back into an AI tool or run restored commands without reviewing them.'),['仍要复制','Copy anyway'],run);
    }else run();
  }
  $('copy').onclick=()=>transfer();
@@ -427,22 +439,25 @@
    if(e.dataTransfer.files.length!==1)toast('一次请拖入一个纯文本或会话文件。');
    else loadFile(e.dataTransfer.files[0]);
  });
- const passField='<label for="pass">会话口令</label><input id="pass" type="password" autocomplete="new-password" maxlength="256" placeholder="至少 10 个字符">';
+ const passField='<label for="pass">会话口令 <span lang="en">Passphrase</span></label><input id="pass" type="password" autocomplete="new-password" maxlength="256" placeholder="至少 10 个字符 / 10+ characters">';
  function saveArchive(){
-   if(invalid||!masked){toast('请先解决输入长度或匹配数量问题。');return;}
-   pop('保存加密会话','<p>仅保存当前会话的原文、代号、规则和回复。请用独立的长口令，忘记后无法找回。</p>'+passField+'<label for="again">再次输入口令</label><input id="again" type="password" autocomplete="new-password" maxlength="256"><small>生成 .jm 文件，仅供自己继续使用。请勿连同口令一起分享。</small>','加密并下载',async()=>{
-     if($('pass').value!==$('again').value)throw Error('两次输入的口令不一致。');
+   if(invalid||!masked){toast('请先解决输入长度或匹配数量问题。 Reduce the input length or number of matches first.');return;}
+   pop(['保存加密会话','Save encrypted session'],
+     warning('仅保存当前会话的原文、代号、规则和回复。请用独立的长口令，忘记后无法找回。','This saves the current source, mapping, rules and reply. Use a unique passphrase of at least 10 characters. A forgotten passphrase cannot be recovered.')+
+     passField+'<label for="again">再次输入口令 <span lang="en">Repeat passphrase</span></label><input id="again" type="password" autocomplete="new-password" maxlength="256"><small>生成 .jm 文件，仅供自己继续使用。请勿连同口令一起分享。 <span lang="en">Keep the .jm file private. Never share it with the passphrase.</span></small>',['加密并下载','Encrypt and save'],async()=>{
+     if($('pass').value!==$('again').value)throw Error('两次输入的口令不一致。 Passphrases do not match.');
      const target=$('ok');
      const blob=await JM.seal(s,$('pass').value);
      if(target===$('ok')&&modal.open)download(blob,'借名-会话'+current.id+'.jm');
    },()=>$('pass').focus());
  }
  function openArchive(file){
-   pop('打开加密会话','<p>解锁后将添加到当前页面，不会覆盖已有会话。仅打开自己创建的文件。</p>'+passField,'打开会话',async()=>{
+   pop(['打开加密会话','Open encrypted session'],
+     warning('解锁后将添加到当前页面，不会覆盖已有会话。仅打开自己创建的文件。','Unlocking adds a new session and keeps existing sessions. Only open files you created.')+passField,['打开会话','Open session'],async()=>{
      const pass=$('pass').value,target=$('ok');
-     if(!pass)throw Error('请输入口令。');
+     if(!pass)throw Error('请输入口令。 Enter your passphrase.');
      const data=await JM.unseal(await file.arrayBuffer(),pass);
-     if(modal.open&&target===$('ok')){addSheet(data,!!data.reply);toast('会话已打开。');}
+     if(modal.open&&target===$('ok')){addSheet(data,!!data.reply);toast('会话已打开。 Session opened.');}
    },()=>$('pass').focus());
  }
  $('sheets').onclick=()=>{
@@ -451,7 +466,8 @@
      if(action==='new'){addSheet();input.focus();}
      else if(action==='load')$('jmFile').click();
      else if(action==='save')saveArchive();
-     else if(action==='close')pop('关闭当前会话？','<p>本页将移除当前会话的原文、回复和对应清单。已经下载的文件不受影响。需要稍后还原时，请先保存加密会话。</p>','关闭会话',()=>{
+     else if(action==='close')pop(['关闭当前会话？','Close this session?'],
+       warning('本页将移除当前会话的原文、回复和对应清单。已经下载的文件不受影响。需要稍后还原时，请先保存加密会话。','This removes the source, reply and mapping from this page. Downloads stay intact. Save an encrypted session first if you need to restore a reply later.'),['关闭会话','Close session'],()=>{
        sheets.splice(sheets.indexOf(current),1);if(!sheets.length)addSheet();else activate(sheets.at(-1));
      });
      else activate(sheets.find(x=>x.id===Number(action)));
