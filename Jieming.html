@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7QkgD1sWHL1iflbJ56BaIePcpfdOyrx6hydW3c35ivg='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DFu4xByt+xLRLwEwUgqlmNP2XAarZKeoZlpUk14WmD4='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>借名 Jieming · 文本脱敏与回复还原</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20width%3D%2239%22%20height%3D%2239%22%20viewBox%3D%220%200%2040%2040%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%0A%20%3Cpath%20d%3D%22M2%2016.4%2037%203.2%2026.7%2036%2017%2024.7%2011.3%2032%2011.4%2021Z%22%20fill%3D%22%232146D2%22%20stroke%3D%22%232146D2%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M2%2016.4%2037%203.2%2011.4%2021Z%22%20fill%3D%22%2376AEFF%22%20stroke%3D%22%2376AEFF%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M11.3%2032%2011.4%2021%2037%203.2%2016.8%2023.7Z%22%20fill%3D%22%23C7DEFF%22%2F%3E%0A%20%3Cpath%20d%3D%22M16.5%2023.7%2037%203.2%2026.7%2036Z%22%20fill%3D%22%23386BFF%22%20stroke%3D%22%23386BFF%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E">
@@ -75,7 +75,7 @@ button.sample{height:24px;padding:0 8px;font-size:12px;border-radius:6px;backgro
 #input{background:transparent;caret-color:var(--blue);border-radius:0}
 #under{color:transparent;pointer-events:none}
 #under mark{color:transparent;border-radius:3px;background:var(--bg);box-shadow:inset 0 -1.5px var(--stroke)}
-#input::placeholder,.placeholder{color:#8b98ac}
+#input::placeholder,.placeholder{color:var(--muted);opacity:1}
 #out:focus-visible{outline:2px solid #c4d4ff;outline-offset:-3px}
 #out mark,.token{border-radius:5px;color:var(--fg);background:var(--bg);font-weight:550;padding:2px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #out mark{font-size:.925em;white-space:nowrap;line-height:1.55}
@@ -92,7 +92,7 @@ button.sample{height:24px;padding:0 8px;font-size:12px;border-radius:6px;backgro
 .base{border-top:1px solid #edf0f6;height:75px;padding:0 22px;gap:15px;flex-shrink:0;color:var(--muted);font-size:13px}
 button.secondary,.secondary{border:1px solid #dbe2ee;background:white;box-shadow:0 1px 2px #152e5707;color:#344664;padding:0 13px;gap:7px;font-size:14px;height:36px;border-radius:8px}
 .secondary:hover:not(:disabled){border-color:#aac1fc}
-.kbd{font:12px/18px "Segoe UI",sans-serif;color:#71819b;padding-left:3px}
+.kbd{font:12px/18px "Segoe UI",sans-serif;color:var(--muted);padding-left:3px}
 button.primary{background:var(--blue);color:white;height:42px;padding:0 20px;font-size:15px;font-weight:600;gap:9px;box-shadow:0 3px 5px #2359ef1a;border-radius:9px}
 button.primary:is(:hover,:focus-visible):not(:disabled){background:#1c4fe4;color:white;box-shadow:0 4px 9px #2359ef30}
 button.primary:disabled{box-shadow:none}
@@ -143,7 +143,7 @@ input.switch:checked:before{transform:translateX(14px)}
 .warn{color:#a05a06!important}
 #notice{display:flex;align-items:center;background:#fff7e9;color:#915716;margin-bottom:16px;padding:11px 17px;border:1px solid #ffe3b4;gap:9px;border-radius:10px}
 #notice button{color:#804709;border:1px solid #efca8f;margin-left:auto}
-footer{padding:24px 0 34px;justify-content:center;gap:7px;color:#6b7b94;font-size:13px}
+footer{padding:24px 0 34px;justify-content:center;gap:7px;color:#596982;font-size:13px}
 .relative{position:relative}
 .menu{position:absolute;z-index:9;background:white;box-shadow:0 6px 32px #132d5d21,0 2px 5px #132d5d09;min-width:184px;top:calc(100% + 9px);padding:6px;border-radius:12px;border:1px solid var(--line);max-height:min(59vh,460px);overflow:auto}
 #sessions{right:0;width:234px}
@@ -1262,12 +1262,16 @@ dialog.wide{width:min(870px,92vw)}
    if(e.target!==input&&input.value&&(back||!s.sample))replaceText(v);else pasteValue(v);
  });
  async function pasteButton(){
+   const original=current,wasBack=back,oldText=input.value;
+   const unchanged=()=>original===current&&wasBack===back&&oldText===input.value&&!modal.open;
    try{
-     const original=current,wasBack=back;
      const value=await navigator.clipboard.readText();
-     if(original!==current||wasBack!==back)return;
+     if(!unchanged())return;
      replaceText(value);
-   }catch{input.focus();input.select();toast('浏览器未允许读取剪贴板，请直接按 Ctrl + V。')}
+   }catch{
+     if(!unchanged())return;
+     input.focus();input.select();toast('浏览器未允许读取剪贴板，请直接按 Ctrl + V。');
+   }
  }
  $('paste').onclick=pasteButton;
  function replaceText(value){

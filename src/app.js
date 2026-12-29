@@ -321,12 +321,16 @@
    if(e.target!==input&&input.value&&(back||!s.sample))replaceText(v);else pasteValue(v);
  });
  async function pasteButton(){
+   const original=current,wasBack=back,oldText=input.value;
+   const unchanged=()=>original===current&&wasBack===back&&oldText===input.value&&!modal.open;
    try{
-     const original=current,wasBack=back;
      const value=await navigator.clipboard.readText();
-     if(original!==current||wasBack!==back)return;
+     if(!unchanged())return;
      replaceText(value);
-   }catch{input.focus();input.select();toast('浏览器未允许读取剪贴板，请直接按 Ctrl + V。')}
+   }catch{
+     if(!unchanged())return;
+     input.focus();input.select();toast('浏览器未允许读取剪贴板，请直接按 Ctrl + V。');
+   }
  }
  $('paste').onclick=pasteButton;
  function replaceText(value){

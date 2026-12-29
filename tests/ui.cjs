@@ -140,6 +140,20 @@ async function run(){
  await page.keyboard.press('Control+Enter');
  assert.ok(!(await page.evaluate(()=>window.mockText)).includes('林知夏'));
  check('UTF-8 import, plain text rendering, download, paste, keyboard');
+ await page.evaluate(()=>{
+   window.savedRead=navigator.clipboard.readText;
+   navigator.clipboard.readText=()=>new Promise((_,reject)=>{window.denyPaste=reject});
+ });
+ await click('#paste');
+ await fill('edited while waiting');
+ await page.evaluate(()=>{
+   const input=document.querySelector('#input');
+   input.setSelectionRange(2,2);
+   window.denyPaste(new Error('Denied'));
+   navigator.clipboard.readText=window.savedRead;
+ });
+ assert.deepEqual(await page.locator('#input').evaluate(el=>[el.selectionStart,el.selectionEnd]),[2,2]);
+ check('late clipboard denial does not select newly edited text');
  await page.setViewportSize({width:320,height:640});
  await menu('new');await fill('fictional token');
  let downloads=0;page.on('download',()=>downloads++);
