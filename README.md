@@ -31,6 +31,8 @@ Choose **取消 / Cancel** to go back. Session save, open and close dialogs are 
 
 ## Use your own text
 
+**Save before you refresh or close the page.** Unsaved sessions disappear, including the mapping you need to restore a reply. If you plan to come back, choose **会话 → 保存加密会话** and [keep the private `.jm` file](#save-and-review) before you leave.
+
 1. Under **文本脱敏** (Mask text), paste over the sample or drop one UTF-8 text file onto the page. Start a separate **会话 → 新建会话** (New session) for each source.
 2. Check the preview. Rules look for names in context, email addresses, phone numbers, local paths, IPs, some internal URLs, credentials and ID numbers. Select a missed project name and click **设为脱敏词** to mask every exact, case-sensitive match. Uncheck a mistaken match to keep its original value.
 3. Optionally enable **附上 AI 提示词** to ask the AI to preserve placeholders, numbers and units. Press **Ctrl + Enter** to copy the preview. You choose where to paste it. Jieming does not send it anywhere.
