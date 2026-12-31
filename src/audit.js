@@ -163,16 +163,27 @@
 
   function difference(a, b) {
     const result = [];
+    let repeated = false;
     for (const [id, item] of a) {
       const count = item.count - (b.get(id)?.count || 0);
-      if (count > 0) result.push({value: item.value, count});
+      if (count <= 0) continue;
+      result.push({value: item.value, count});
+      // One extra occurrence can still have several equivalent spellings.
+      if (item.count > 1) repeated = true;
     }
-    return result;
+    return {items: result, unique: !repeated && result.length === 1};
   }
 
-  globalThis.JMAudit = function (before, after) {
+  function review(before, after) {
     const {totals: a, total} = count(before);
     const {totals: b} = count(after);
-    return {missing: difference(a, b), added: difference(b, a), total};
-  };
+    const missing = difference(a, b), added = difference(b, a);
+    return {
+      audit: {missing: missing.items, added: added.items, total},
+      uniqueChange: missing.unique && added.unique
+    };
+  }
+
+  globalThis.JMAudit = (before, after) => review(before, after).audit;
+  globalThis.JMAudit.review = review;
 })();

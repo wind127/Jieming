@@ -104,15 +104,15 @@
       source.push({start:hit.index,end:hit.index+hit[0].length,idx:e.idx,type:e.type,key:e.key});
     }
     const result=transform(reply,source,x=>dict.get(x.key).value);
-    const audit=JMAudit(shot.compare,result.compare);
-    return {...result,all:items,source,unknown:[...unknown],audit,changes:items.filter(x=>x.count!==x.seen)};
+    const review=JMAudit.review(shot.compare,result.compare);
+    return {...result,all:items,source,unknown:[...unknown],...review,changes:items.filter(x=>x.count!==x.seen)};
   }
 
   // Only propose an edit when one unambiguous, non-placeholder span
   // accounts for the entire numerical difference on a second comparison.
   function singleEdit(reply,shot,r){
     const {missing,added}=r.audit;
-    if(!reply.trim()||missing.length!==1||added.length!==1||r.changes.length||r.unknown.length)return null;
+    if(!reply.trim()||!r.uniqueChange||r.changes.length||r.unknown.length)return null;
     const from=added[0].value,to=missing[0].value;
     if(added[0].count!==1||missing[0].count!==1||from.length>32||to.length>32)return null;
     const start=reply.indexOf(from),end=start+from.length;

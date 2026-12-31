@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DFu4xByt+xLRLwEwUgqlmNP2XAarZKeoZlpUk14WmD4='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9r6aSIsSv9Jtl/nTuC9WxMBpd/2nfYUf2zQgbjFjiUM='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>借名 Jieming · 文本脱敏与回复还原</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20width%3D%2239%22%20height%3D%2239%22%20viewBox%3D%220%200%2040%2040%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%0A%20%3Cpath%20d%3D%22M2%2016.4%2037%203.2%2026.7%2036%2017%2024.7%2011.3%2032%2011.4%2021Z%22%20fill%3D%22%232146D2%22%20stroke%3D%22%232146D2%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M2%2016.4%2037%203.2%2011.4%2021Z%22%20fill%3D%22%2376AEFF%22%20stroke%3D%22%2376AEFF%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%3Cpath%20d%3D%22M11.3%2032%2011.4%2021%2037%203.2%2016.8%2023.7Z%22%20fill%3D%22%23C7DEFF%22%2F%3E%0A%20%3Cpath%20d%3D%22M16.5%2023.7%2037%203.2%2026.7%2036Z%22%20fill%3D%22%23386BFF%22%20stroke%3D%22%23386BFF%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E">
@@ -704,18 +704,29 @@ dialog.wide{width:min(870px,92vw)}
 
   function difference(a, b) {
     const result = [];
+    let repeated = false;
     for (const [id, item] of a) {
       const count = item.count - (b.get(id)?.count || 0);
-      if (count > 0) result.push({value: item.value, count});
+      if (count <= 0) continue;
+      result.push({value: item.value, count});
+      // One extra occurrence can still have several equivalent spellings.
+      if (item.count > 1) repeated = true;
     }
-    return result;
+    return {items: result, unique: !repeated && result.length === 1};
   }
 
-  globalThis.JMAudit = function (before, after) {
+  function review(before, after) {
     const {totals: a, total} = count(before);
     const {totals: b} = count(after);
-    return {missing: difference(a, b), added: difference(b, a), total};
-  };
+    const missing = difference(a, b), added = difference(b, a);
+    return {
+      audit: {missing: missing.items, added: added.items, total},
+      uniqueChange: missing.unique && added.unique
+    };
+  }
+
+  globalThis.JMAudit = (before, after) => review(before, after).audit;
+  globalThis.JMAudit.review = review;
 })();
 ;
 /* Stateless transforms except for the current sheet's stable codebook. */
@@ -824,15 +835,15 @@ dialog.wide{width:min(870px,92vw)}
       source.push({start:hit.index,end:hit.index+hit[0].length,idx:e.idx,type:e.type,key:e.key});
     }
     const result=transform(reply,source,x=>dict.get(x.key).value);
-    const audit=JMAudit(shot.compare,result.compare);
-    return {...result,all:items,source,unknown:[...unknown],audit,changes:items.filter(x=>x.count!==x.seen)};
+    const review=JMAudit.review(shot.compare,result.compare);
+    return {...result,all:items,source,unknown:[...unknown],...review,changes:items.filter(x=>x.count!==x.seen)};
   }
 
   // Only propose an edit when one unambiguous, non-placeholder span
   // accounts for the entire numerical difference on a second comparison.
   function singleEdit(reply,shot,r){
     const {missing,added}=r.audit;
-    if(!reply.trim()||missing.length!==1||added.length!==1||r.changes.length||r.unknown.length)return null;
+    if(!reply.trim()||!r.uniqueChange||r.changes.length||r.unknown.length)return null;
     const from=added[0].value,to=missing[0].value;
     if(added[0].count!==1||missing[0].count!==1||from.length>32||to.length>32)return null;
     const start=reply.indexOf(from),end=start+from.length;
